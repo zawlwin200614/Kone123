@@ -266,6 +266,7 @@
       border-radius: 50%;
       background: #64748b;
       display: inline-block;
+      flex-shrink: 0;
     }
     .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
@@ -648,6 +649,7 @@
     let userProfilesByUid = {};
     let uidByUsername = {};
     let activePeer = null;
+    let lastRoomDocs = [];
 
     const IDLE_MS = 3 * 60 * 1000;
     const MAX_PIN_ATTEMPTS = 5;
@@ -662,6 +664,16 @@
       const emailPart = String(fallback || "").split("@")[0]?.replace(/[^a-z0-9_]/g, "");
       return emailPart || "user";
     };
+
+    function formatLastSeen(ts) {
+      if (!ts || typeof ts !== "number") return "Offline";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return `Offline • ${diffSec}s ago`;
+      const min = Math.floor(diffSec / 60);
+      if (min < 60) return `Offline • ${min}m ago`;
+      const hr = Math.floor(min / 60);
+      return `Offline • ${hr}h ago`;
+    }
 
     function renderAvatar(el, username, avatarData) {
       const letter = normalizeUsername(username, "u").charAt(0).toUpperCase() || "U";
@@ -785,15 +797,15 @@
 
     async function ensureUserProfileLoaded(uid, fallbackUsername = "user") {
       if (!uid) return null;
-      if (userProfilesByUid[uid]) return userProfilesByUid[uid];
-      const base = { uid, username: normalizeUsername(fallbackUsername, uid), avatarData: "" };
+      if (userProfilesByUid[uid] && userProfilesByUid[uid].loaded) return userProfilesByUid[uid];
+      const base = { uid, username: normalizeUsername(fallbackUsername, uid), avatarData: "", loaded: false };
       userProfilesByUid[uid] = base;
       try {
         const snap = await getDoc(doc(db, "kone_users", uid));
         if (snap.exists()) {
           const d = snap.data();
           const uname = normalizeUsername(d.username, d.email || uid);
-          const prof = { uid, username: uname, avatarData: d.avatarData || "" };
+          const prof = { uid, username: uname, avatarData: d.avatarData || "", loaded: true };
           userProfilesByUid[uid] = prof;
           uidByUsername[uname] = uid;
           return prof;
@@ -802,7 +814,29 @@
       return base;
     }
 
+    function resolvePeerFromState() {
+      const otherMsg = [...lastRoomDocs].reverse().find((m) => currentUser && m.senderUid && m.senderUid !== currentUser.uid);
+      if (otherMsg) {
+        return userProfilesByUid[otherMsg.senderUid] || {
+          uid: otherMsg.senderUid,
+          username: normalizeUsername(otherMsg.senderName, "user"),
+          avatarData: ""
+        };
+      }
+      const onlineOther = Object.entries(rtdbStatusMap).find(([uid, st]) => currentUser && uid !== currentUser.uid && st && st.online);
+      if (onlineOther) {
+        const [uid, st] = onlineOther;
+        return userProfilesByUid[uid] || {
+          uid,
+          username: normalizeUsername(st.username, "user"),
+          avatarData: ""
+        };
+      }
+      return null;
+    }
+
     function updatePeerHeader() {
+      activePeer = resolvePeerFromState();
       if (!activePeer) {
         renderAvatar(peerAvatarEl, "?", "");
         peerDotEl.className = "dot";
@@ -810,10 +844,13 @@
         return;
       }
       const prof = userProfilesByUid[activePeer.uid] || activePeer;
-      const isOnline = Boolean(rtdbStatusMap[activePeer.uid]?.online);
+      const st = rtdbStatusMap[activePeer.uid];
+      const isOnline = Boolean(st?.online);
       renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
       peerDotEl.className = isOnline ? "dot online" : "dot";
-      peerStatusTextEl.textContent = `@${prof.username} • ${isOnline ? "Online" : "Offline"}`;
+      peerStatusTextEl.textContent = isOnline
+        ? `@${prof.username} • Online`
+        : `@${prof.username} • ${formatLastSeen(st?.lastSeen)}`;
     }
 
     function renderRooms() {
@@ -894,6 +931,7 @@
         async (snap) => {
           showDiag(`${formatRoomLabel(currentRoomId)} synced (${snap.size} msgs)`, false);
           const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
+          lastRoomDocs = docs;
 
           const uniqueSenders = [...new Set(docs.map((d) => d.senderUid).filter(Boolean))];
           await Promise.all(
@@ -902,18 +940,6 @@
               return ensureUserProfileLoaded(uid, sample?.senderName || "user");
             })
           );
-
-          const otherMsg = [...docs].reverse().find((m) => currentUser && m.senderUid && m.senderUid !== currentUser.uid);
-          if (otherMsg) {
-            const p = userProfilesByUid[otherMsg.senderUid] || {
-              uid: otherMsg.senderUid,
-              username: normalizeUsername(otherMsg.senderName, "user"),
-              avatarData: ""
-            };
-            activePeer = p;
-          } else {
-            activePeer = null;
-          }
           updatePeerHeader();
 
           if (initialLoadDone && snap.docChanges().some((c) => c.type === "added")) {
@@ -1009,9 +1035,13 @@
       set(statusRef, { username: userObj.username, online: true, lastSeen: rtdbServerTimestamp() });
 
       if (unsubscribeStatus) unsubscribeStatus();
-      unsubscribeStatus = onValue(ref(rtdb, "status"), (snap) => {
+      unsubscribeStatus = onValue(ref(rtdb, "status"), async (snap) => {
         rtdbStatusMap = snap.val() || {};
-        const online = Object.entries(rtdbStatusMap).filter(([, u]) => u && u.online);
+        const entries = Object.entries(rtdbStatusMap);
+        await Promise.all(
+          entries.map(([uid, u]) => ensureUserProfileLoaded(uid, u?.username || "user"))
+        );
+        const online = entries.filter(([, u]) => u && u.online);
         onlineListEl.innerHTML = online.map(([uid, u]) => {
           const uname = normalizeUsername(u.username, "user");
           const prof = userProfilesByUid[uid];
@@ -1035,11 +1065,12 @@
 
     async function openProfileModal(uid, isSelf = false) {
       const prof = await ensureUserProfileLoaded(uid, isSelf ? currentUser?.username : "user");
-      const isOnline = Boolean(rtdbStatusMap[uid]?.online);
+      const st = rtdbStatusMap[uid];
+      const isOnline = Boolean(st?.online);
       document.getElementById("profileModalTitle").textContent = isSelf ? "My Profile" : "User Profile";
       renderAvatar(document.getElementById("profileModalAvatar"), prof?.username, prof?.avatarData);
       document.getElementById("profileModalHandle").textContent = `@${prof?.username || "user"}`;
-      document.getElementById("profileModalStatus").textContent = isOnline ? "Online now" : "Offline";
+      document.getElementById("profileModalStatus").textContent = isOnline ? "Online now" : formatLastSeen(st?.lastSeen);
       document.getElementById("selfAvatarControls").classList.toggle("hidden", !isSelf);
       profileModal.classList.add("show");
     }
@@ -1063,7 +1094,7 @@
         const avatarData = await compressImageToDataUrl(file, 240, 0.72);
         await updateDoc(doc(db, "kone_users", currentUser.uid), { avatarData });
         currentUser.avatarData = avatarData;
-        userProfilesByUid[currentUser.uid] = { ...currentUser, avatarData };
+        userProfilesByUid[currentUser.uid] = { ...currentUser, avatarData, loaded: true };
         renderAvatar(myAvatarEl, currentUser.username, avatarData);
         renderAvatar(document.getElementById("profileModalAvatar"), currentUser.username, avatarData);
         showDiag("Avatar updated.", false);
