@@ -136,7 +136,7 @@
       box-shadow: 0 0 24px rgba(0,212,255,0.35);
       background: #090d16;
       display: grid;
-      grid-template-columns: 270px minmax(0, 1fr);
+      grid-template-columns: 280px minmax(0, 1fr);
       overflow: hidden;
     }
     .sidebar {
@@ -195,6 +195,7 @@
       align-items: center;
       cursor: pointer;
       font-size: 13px;
+      gap: 6px;
     }
     .room-item.active { border-color: #00ffff; background: #0d2633; }
     .badge {
@@ -319,6 +320,14 @@
       flex-direction: column;
       gap: 10px;
     }
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: #8ab8cc;
+      font-size: 13.5px;
+      max-width: 340px;
+      line-height: 1.5;
+    }
     .msg-row {
       display: flex;
       align-items: flex-end;
@@ -428,7 +437,7 @@
 
     @media (max-width: 800px) {
       .chat-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); max-height: 96dvh; }
-      .sidebar { max-height: 165px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
+      .sidebar { max-height: 170px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
     }
     @media (max-width: 720px) {
       body { overflow: auto; }
@@ -486,23 +495,23 @@
         </div>
       </div>
       <div class="room-box">
-        <input type="text" id="dmUsernameInput" placeholder="DM @username or room" />
+        <input type="text" id="dmUsernameInput" placeholder="DM @username or room:name" />
         <button class="small-btn" id="openRoomBtn">Go</button>
       </div>
       <div class="room-list" id="roomList"></div>
-      <div class="online-title">Online</div>
+      <div class="online-title">Online (Tap to DM)</div>
       <div class="online-list" id="onlineList"></div>
     </aside>
 
     <section class="chat-main">
       <header class="chat-header">
-        <div class="peer-box" id="peerProfileBtn" title="View other person's profile">
+        <div class="peer-box" id="peerProfileBtn" title="View peer profile">
           <div class="avatar" id="peerAvatar">?</div>
           <div style="min-width:0;">
-            <h1 id="roomTitle" style="font-size:16px;color:#00ffff;">Chat</h1>
+            <h1 id="roomTitle" style="font-size:16px;color:#00ffff;">Select DM</h1>
             <small id="peerMeta" style="color:#9ec8dc;display:flex;align-items:center;gap:6px;">
               <span class="dot" id="peerDot"></span>
-              <span id="peerStatusText">Waiting...</span>
+              <span id="peerStatusText">No DM open</span>
             </small>
           </div>
         </div>
@@ -514,7 +523,7 @@
       </header>
 
       <div class="diag-banner ok hidden" id="diagBanner">
-        <span id="diagText">Listener ready</span>
+        <span id="diagText">Ready</span>
         <button type="button" id="diagClearBtn">Hide</button>
       </div>
 
@@ -531,7 +540,7 @@
     </section>
   </div>
 
-  <!-- PROFILE MODAL (SELF & PEER) -->
+  <!-- PROFILE MODAL -->
   <div class="modal" id="profileModal">
     <div class="modal-card">
       <h3 id="profileModalTitle">Profile</h3>
@@ -542,6 +551,7 @@
         <input type="file" id="avatarFileInput" class="hidden" accept="image/*" />
         <button type="button" class="btn" id="chooseAvatarBtn">Change Avatar (Free)</button>
       </div>
+      <button type="button" class="btn" id="dmFromProfileBtn">Open Private DM</button>
       <button type="button" class="ghost-btn" id="closeProfileModalBtn">Close</button>
     </div>
   </div>
@@ -631,9 +641,9 @@
     const peerStatusTextEl = document.getElementById("peerStatusText");
 
     let currentUser = null;
-    let currentRoomId = "chat";
-    let rooms = ["chat"];
-    let unreadCounts = { chat: 0 };
+    let currentRoom = null; // { id, label, peerUid, isPrivate, participants }
+    let savedRooms = []; // array of room objects
+    let unreadCounts = {};
     let unsubscribeMsgs = null;
     let unsubscribeStatus = null;
     let unsubscribeTyping = null;
@@ -647,9 +657,7 @@
 
     let rtdbStatusMap = {};
     let userProfilesByUid = {};
-    let uidByUsername = {};
-    let activePeer = null;
-    let lastRoomDocs = [];
+    let modalTargetUid = null;
     const markedReadIds = new Set();
 
     const IDLE_MS = 3 * 60 * 1000;
@@ -658,7 +666,6 @@
     const MAX_MEDIA_CHARS = 520000;
 
     const setStatus = (t) => { statusBox.textContent = t; };
-    const formatRoomLabel = (roomId) => (roomId === "chat" ? "Chat" : `#${roomId}`);
     const normalizeUsername = (raw, fallback = "user") => {
       const cleaned = String(raw || "").trim().toLowerCase().replace(/^@/, "");
       if (cleaned && cleaned !== "null" && cleaned !== "undefined") return cleaned;
@@ -678,11 +685,8 @@
 
     function renderAvatar(el, username, avatarData) {
       const letter = normalizeUsername(username, "u").charAt(0).toUpperCase() || "U";
-      if (avatarData) {
-        el.innerHTML = `<img src="${avatarData}" alt="${escapeHtml(letter)}" />`;
-      } else {
-        el.textContent = letter;
-      }
+      if (avatarData) el.innerHTML = `<img src="${avatarData}" alt="${escapeHtml(letter)}" />`;
+      else el.textContent = letter;
     }
 
     function showDiag(msg, isError = true) {
@@ -690,17 +694,10 @@
       diagBanner.classList.toggle("ok", !isError);
       diagText.textContent = msg;
     }
+    document.getElementById("diagClearBtn").addEventListener("click", () => diagBanner.classList.add("hidden"));
 
-    document.getElementById("diagClearBtn").addEventListener("click", () => {
-      diagBanner.classList.add("hidden");
-    });
-
-    window.addEventListener("error", (e) => {
-      showDiag(`JS Error: ${e.message} (line ${e.lineno})`, true);
-    });
-    window.addEventListener("unhandledrejection", (e) => {
-      showDiag(`Promise Error: ${e.reason?.message || e.reason || "unknown"}`, true);
-    });
+    window.addEventListener("error", (e) => showDiag(`JS Error: ${e.message}`, true));
+    window.addEventListener("unhandledrejection", (e) => showDiag(`Promise Error: ${e.reason?.message || e.reason || "unknown"}`, true));
 
     function playBeep(kind = "receive") {
       if (!soundEnabled) return;
@@ -708,11 +705,9 @@
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-
       const notes = kind === "send"
         ? [[580, 0.07, 0, "triangle", 0.05], [860, 0.08, 0.055, "triangle", 0.045]]
         : [[740, 0.11, 0, "sine", 0.065], [988, 0.16, 0.09, "sine", 0.06]];
-
       for (const [freq, dur, delay, type, vol] of notes) {
         try {
           const startAt = audioCtx.currentTime + delay;
@@ -737,24 +732,17 @@
       (remember ? localStorage : sessionStorage).setItem("kone_user", JSON.stringify(userObj));
     }
     function getSession() {
-      try {
-        return JSON.parse(sessionStorage.getItem("kone_user") || localStorage.getItem("kone_user") || "null");
-      } catch {
-        return null;
-      }
+      try { return JSON.parse(sessionStorage.getItem("kone_user") || localStorage.getItem("kone_user") || "null"); }
+      catch { return null; }
     }
     function clearSession() {
-      try {
-        sessionStorage.removeItem("kone_user");
-        localStorage.removeItem("kone_user");
-      } catch {}
+      try { sessionStorage.removeItem("kone_user"); localStorage.removeItem("kone_user"); } catch {}
     }
 
     async function hashPin(pin) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
-
     function escapeHtml(s) {
       return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
@@ -772,8 +760,7 @@
             else { width = Math.round((width * maxSide) / height); height = maxSide; }
           }
           const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
+          canvas.width = width; canvas.height = height;
           canvas.getContext("2d").drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL("image/jpeg", quality);
           if (dataUrl.length > MAX_MEDIA_CHARS) reject(new Error("Photo too large even after compression."));
@@ -796,9 +783,18 @@
       });
     }
 
+    function roomStorageKey() {
+      return `kone_rooms_${currentUser?.uid || "guest"}`;
+    }
+    function persistRooms() {
+      if (!currentUser) return;
+      try { localStorage.setItem(roomStorageKey(), JSON.stringify(savedRooms)); } catch {}
+      updateDoc(doc(db, "kone_users", currentUser.uid), { dmRooms: savedRooms }).catch(() => {});
+    }
+
     async function ensureUserProfileLoaded(uid, fallbackUsername = "user") {
       if (!uid) return null;
-      if (userProfilesByUid[uid] && userProfilesByUid[uid].loaded) return userProfilesByUid[uid];
+      if (userProfilesByUid[uid]?.loaded) return userProfilesByUid[uid];
       const base = { uid, username: normalizeUsername(fallbackUsername, uid), avatarData: "", loaded: false };
       userProfilesByUid[uid] = base;
       try {
@@ -808,73 +804,75 @@
           const uname = normalizeUsername(d.username, d.email || uid);
           const prof = { uid, username: uname, avatarData: d.avatarData || "", loaded: true };
           userProfilesByUid[uid] = prof;
-          uidByUsername[uname] = uid;
           return prof;
         }
       } catch {}
       return base;
     }
 
-    function resolvePeerFromState() {
-      const otherMsg = [...lastRoomDocs].reverse().find((m) => currentUser && m.senderUid && m.senderUid !== currentUser.uid);
-      if (otherMsg) {
-        return userProfilesByUid[otherMsg.senderUid] || {
-          uid: otherMsg.senderUid,
-          username: normalizeUsername(otherMsg.senderName, "user"),
-          avatarData: ""
-        };
-      }
-      const onlineOther = Object.entries(rtdbStatusMap).find(([uid, st]) => currentUser && uid !== currentUser.uid && st && st.online);
-      if (onlineOther) {
-        const [uid, st] = onlineOther;
-        return userProfilesByUid[uid] || {
-          uid,
-          username: normalizeUsername(st.username, "user"),
-          avatarData: ""
-        };
-      }
-      return null;
-    }
-
-    function updatePeerHeader() {
-      activePeer = resolvePeerFromState();
-      if (!activePeer) {
-        renderAvatar(peerAvatarEl, "?", "");
-        peerDotEl.className = "dot";
-        peerStatusTextEl.textContent = "No peer yet";
-        return;
-      }
-      const prof = userProfilesByUid[activePeer.uid] || activePeer;
-      const st = rtdbStatusMap[activePeer.uid];
-      const isOnline = Boolean(st?.online);
-      renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
-      peerDotEl.className = isOnline ? "dot online" : "dot";
-      peerStatusTextEl.textContent = isOnline
-        ? `@${prof.username} • Online`
-        : `@${prof.username} • ${formatLastSeen(st?.lastSeen)}`;
-    }
-
     function renderRooms() {
-      roomListEl.innerHTML = rooms.map((r) => {
-        const count = unreadCounts[r] || 0;
+      roomListEl.innerHTML = savedRooms.map((r) => {
+        const active = currentRoom && currentRoom.id === r.id;
+        const count = unreadCounts[r.id] || 0;
         return `
-          <div class="room-item ${r === currentRoomId ? "active" : ""}" data-room="${escapeHtml(r)}">
-            <span>${escapeHtml(formatRoomLabel(r))}</span>
+          <div class="room-item ${active ? "active" : ""}" data-id="${escapeHtml(r.id)}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.label)}</span>
             ${count ? `<span class="badge">${count}</span>` : ""}
           </div>
         `;
       }).join("");
       roomListEl.querySelectorAll(".room-item").forEach((el) => {
-        el.addEventListener("click", () => switchRoom(el.dataset.room));
+        const r = savedRooms.find((x) => x.id === el.dataset.id);
+        if (r) el.addEventListener("click", () => selectRoom(r));
       });
     }
 
-    function switchRoom(roomId) {
-      currentRoomId = roomId;
-      unreadCounts[roomId] = 0;
-      roomTitle.textContent = formatRoomLabel(roomId);
+    function updatePeerHeader() {
+      if (!currentRoom) {
+        renderAvatar(peerAvatarEl, "?", "");
+        peerDotEl.className = "dot";
+        roomTitle.textContent = "Select DM";
+        peerStatusTextEl.textContent = "Pick an online user or enter DM @username";
+        return;
+      }
+      roomTitle.textContent = currentRoom.label;
+      if (currentRoom.peerUid) {
+        const prof = userProfilesByUid[currentRoom.peerUid] || { username: currentRoom.label.replace(/^@/, ""), avatarData: "" };
+        const st = rtdbStatusMap[currentRoom.peerUid];
+        const isOnline = Boolean(st?.online);
+        renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
+        peerDotEl.className = isOnline ? "dot online" : "dot";
+        peerStatusTextEl.textContent = isOnline ? `@${prof.username} • Online` : `@${prof.username} • ${formatLastSeen(st?.lastSeen)}`;
+      } else {
+        renderAvatar(peerAvatarEl, "#", "");
+        peerDotEl.className = "dot";
+        peerStatusTextEl.textContent = "Shared Room";
+      }
+    }
+
+    function selectRoom(roomObj) {
+      currentRoom = roomObj;
+      unreadCounts[roomObj.id] = 0;
+      if (!savedRooms.some((r) => r.id === roomObj.id)) {
+        savedRooms.unshift(roomObj);
+        persistRooms();
+      }
       renderRooms();
+      updatePeerHeader();
       startMessageListener();
+    }
+
+    async function openDMWithUid(otherUid, fallbackUsername = "user") {
+      if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
+      const prof = await ensureUserProfileLoaded(otherUid, fallbackUsername);
+      const dmId = "dm_" + [currentUser.uid, otherUid].sort().join("_");
+      selectRoom({
+        id: dmId,
+        label: `@${prof.username}`,
+        peerUid: otherUid,
+        isPrivate: true,
+        participants: [currentUser.uid, otherUid]
+      });
     }
 
     function resetIdleTimer() {
@@ -885,9 +883,7 @@
         lockModal.classList.add("show");
       }, IDLE_MS);
     }
-    ["click", "keydown", "mousemove", "touchstart"].forEach((ev) =>
-      window.addEventListener(ev, resetIdleTimer, { passive: true })
-    );
+    ["click", "keydown", "mousemove", "touchstart"].forEach((ev) => window.addEventListener(ev, resetIdleTimer, { passive: true }));
 
     function showAuth() {
       clearTimeout(idleTimer);
@@ -904,54 +900,74 @@
         avatarData: userObj.avatarData || ""
       };
       currentUser = safeUser;
-      const prof = await ensureUserProfileLoaded(safeUser.uid, safeUser.username);
-      if (prof?.avatarData) currentUser.avatarData = prof.avatarData;
+      let docData = {};
+      try {
+        const snap = await getDoc(doc(db, "kone_users", safeUser.uid));
+        if (snap.exists()) docData = snap.data();
+      } catch {}
+
+      if (docData.avatarData) currentUser.avatarData = docData.avatarData;
+      userProfilesByUid[currentUser.uid] = { ...currentUser, loaded: true };
+
+      // Load saved DM rooms only (NO shared public chat room by default)
+      let localRooms = [];
+      try { localRooms = JSON.parse(localStorage.getItem(roomStorageKey()) || "[]"); } catch {}
+      const cloudRooms = Array.isArray(docData.dmRooms) ? docData.dmRooms : [];
+      const merged = [...cloudRooms, ...localRooms].filter((r) => r && r.id && r.id !== "chat");
+      const uniqueMap = new Map();
+      for (const r of merged) uniqueMap.set(r.id, r);
+      savedRooms = [...uniqueMap.values()];
 
       myProfileNameEl.textContent = `@${currentUser.username}`;
       renderAvatar(myAvatarEl, currentUser.username, currentUser.avatarData);
-      roomTitle.textContent = formatRoomLabel(currentRoomId);
       authWrapper.classList.add("hidden");
       chatShell.classList.remove("hidden");
       renderRooms();
-      startMessageListener();
+      updatePeerHeader();
+      messagesEl.innerHTML = `<div class="empty-state">Private DM mode enabled.<br/>Online ထဲက တစ်ယောက်ကို နှိပ်ပါ သို့မဟုတ် <b>DM @username</b> ရိုက်ပြီး <b>Go</b> နှိပ်ပါ။</div>`;
       startPresenceAndTyping(currentUser);
       resetIdleTimer();
     }
 
     function startMessageListener() {
       if (unsubscribeMsgs) unsubscribeMsgs();
+      if (!currentRoom) return;
       initialLoadDone = false;
+
       const q = query(
         collection(db, "kone_messages"),
-        where("roomId", "==", currentRoomId),
+        where("roomId", "==", currentRoom.id),
         orderBy("createdAt", "desc"),
         limit(50)
       );
+
       unsubscribeMsgs = onSnapshot(
         q,
         async (snap) => {
-          showDiag(`${formatRoomLabel(currentRoomId)} synced (${snap.size} msgs)`, false);
+          showDiag(`${currentRoom.label} synced (${snap.size} msgs)`, false);
           const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
-          lastRoomDocs = docs;
 
           const uniqueSenders = [...new Set(docs.map((d) => d.senderUid).filter(Boolean))];
-          await Promise.all(
-            uniqueSenders.map((uid) => {
-              const sample = docs.find((x) => x.senderUid === uid);
-              return ensureUserProfileLoaded(uid, sample?.senderName || "user");
-            })
-          );
+          await Promise.all(uniqueSenders.map((uid) => {
+            const sample = docs.find((x) => x.senderUid === uid);
+            return ensureUserProfileLoaded(uid, sample?.senderName || "user");
+          }));
           updatePeerHeader();
 
           if (initialLoadDone && snap.docChanges().some((c) => c.type === "added")) {
             const added = snap.docChanges().find((c) => c.type === "added")?.doc.data();
             if (added && added.senderUid !== currentUser?.uid) {
               playBeep("receive");
-              if (document.hidden) unreadCounts[currentRoomId] = (unreadCounts[currentRoomId] || 0) + 1;
+              if (document.hidden) unreadCounts[currentRoom.id] = (unreadCounts[currentRoom.id] || 0) + 1;
               renderRooms();
             }
           }
           initialLoadDone = true;
+
+          if (!docs.length) {
+            messagesEl.innerHTML = `<div class="empty-state">No messages yet in <b>${escapeHtml(currentRoom.label)}</b>.</div>`;
+            return;
+          }
 
           messagesEl.innerHTML = docs.map((m) => {
             const mine = currentUser && m.senderUid === currentUser.uid;
@@ -992,9 +1008,7 @@
             const readBy = Array.isArray(d.readBy) ? d.readBy : [];
             if (currentUser && d.senderUid && d.senderUid !== currentUser.uid && !readBy.includes(currentUser.uid) && !markedReadIds.has(d.id)) {
               markedReadIds.add(d.id);
-              updateDoc(doc(db, "kone_messages", d.id), {
-                readBy: arrayUnion(currentUser.uid)
-              }).catch((err) => {
+              updateDoc(doc(db, "kone_messages", d.id), { readBy: arrayUnion(currentUser.uid) }).catch((err) => {
                 markedReadIds.delete(d.id);
                 showDiag(`Read receipt error: ${err.message}`, true);
               });
@@ -1007,29 +1021,19 @@
               const current = docs.find((x) => x.id === id);
               const nextText = prompt("Edit message:", current?.text || "");
               if (nextText && nextText.trim()) {
-                try {
-                  await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true });
-                } catch (err) {
-                  showDiag(`Edit error: ${err.message}`, true);
-                }
+                await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true }).catch((err) => showDiag(err.message, true));
               }
             });
           });
           messagesEl.querySelectorAll("[data-del]").forEach((btn) => {
             btn.addEventListener("click", async () => {
               if (confirm("Delete this message?")) {
-                try {
-                  await deleteDoc(doc(db, "kone_messages", btn.dataset.del));
-                } catch (err) {
-                  showDiag(`Delete error: ${err.message}`, true);
-                }
+                await deleteDoc(doc(db, "kone_messages", btn.dataset.del)).catch((err) => showDiag(err.message, true));
               }
             });
           });
         },
-        (err) => {
-          showDiag(`Firestore Listener Error [${err.code || "err"}]: ${err.message}`, true);
-        }
+        (err) => showDiag(`Firestore Listener Error: ${err.message}`, true)
       );
     }
 
@@ -1044,17 +1048,15 @@
       unsubscribeStatus = onValue(ref(rtdb, "status"), async (snap) => {
         rtdbStatusMap = snap.val() || {};
         const entries = Object.entries(rtdbStatusMap);
-        await Promise.all(
-          entries.map(([uid, u]) => ensureUserProfileLoaded(uid, u?.username || "user"))
-        );
-        const online = entries.filter(([, u]) => u && u.online);
-        onlineListEl.innerHTML = online.map(([uid, u]) => {
-          const uname = normalizeUsername(u.username, "user");
+        await Promise.all(entries.map(([uid, u]) => ensureUserProfileLoaded(uid, u?.username || "user")));
+        const onlineOthers = entries.filter(([uid, u]) => uid !== userObj.uid && u && u.online);
+        onlineListEl.innerHTML = onlineOthers.map(([uid, u]) => {
           const prof = userProfilesByUid[uid];
-          return `<span class="online-pill" data-uid="${escapeHtml(uid)}"><span class="dot online"></span>@${escapeHtml(prof?.username || uname)}</span>`;
+          const uname = normalizeUsername(prof?.username || u.username, "user");
+          return `<span class="online-pill" data-uid="${escapeHtml(uid)}"><span class="dot online"></span>@${escapeHtml(uname)}</span>`;
         }).join("");
         onlineListEl.querySelectorAll(".online-pill[data-uid]").forEach((pill) => {
-          pill.addEventListener("click", () => openProfileModal(pill.dataset.uid, pill.dataset.uid === currentUser?.uid));
+          pill.addEventListener("click", () => openDMWithUid(pill.dataset.uid, rtdbStatusMap[pill.dataset.uid]?.username));
         });
         updatePeerHeader();
       });
@@ -1062,14 +1064,16 @@
       if (unsubscribeTyping) unsubscribeTyping();
       unsubscribeTyping = onValue(ref(rtdb, "typing"), (snap) => {
         const data = snap.val() || {};
+        if (!currentRoom) { typingBar.textContent = ""; return; }
         const others = Object.entries(data)
-          .filter(([uid, v]) => uid !== userObj.uid && v && v.isTyping && v.roomId === currentRoomId)
+          .filter(([uid, v]) => uid !== userObj.uid && v && v.isTyping && v.roomId === currentRoom.id)
           .map(([, v]) => `@${normalizeUsername(v.username, "user")}`);
         typingBar.textContent = others.length ? `${others.join(", ")} typing...` : "";
       });
     }
 
     async function openProfileModal(uid, isSelf = false) {
+      modalTargetUid = uid;
       const prof = await ensureUserProfileLoaded(uid, isSelf ? currentUser?.username : "user");
       const st = rtdbStatusMap[uid];
       const isOnline = Boolean(st?.online);
@@ -1078,18 +1082,21 @@
       document.getElementById("profileModalHandle").textContent = `@${prof?.username || "user"}`;
       document.getElementById("profileModalStatus").textContent = isOnline ? "Online now" : formatLastSeen(st?.lastSeen);
       document.getElementById("selfAvatarControls").classList.toggle("hidden", !isSelf);
+      document.getElementById("dmFromProfileBtn").classList.toggle("hidden", isSelf);
       profileModal.classList.add("show");
     }
 
-    document.getElementById("myProfileBtn").addEventListener("click", () => {
-      if (currentUser) openProfileModal(currentUser.uid, true);
-    });
+    document.getElementById("myProfileBtn").addEventListener("click", () => currentUser && openProfileModal(currentUser.uid, true));
     document.getElementById("peerProfileBtn").addEventListener("click", () => {
-      if (activePeer?.uid) openProfileModal(activePeer.uid, activePeer.uid === currentUser?.uid);
+      if (currentRoom?.peerUid) openProfileModal(currentRoom.peerUid, currentRoom.peerUid === currentUser?.uid);
     });
-    document.getElementById("closeProfileModalBtn").addEventListener("click", () => {
-      profileModal.classList.remove("show");
+    document.getElementById("dmFromProfileBtn").addEventListener("click", () => {
+      if (modalTargetUid && modalTargetUid !== currentUser?.uid) {
+        profileModal.classList.remove("show");
+        openDMWithUid(modalTargetUid);
+      }
     });
+    document.getElementById("closeProfileModalBtn").addEventListener("click", () => profileModal.classList.remove("show"));
 
     const avatarFileInput = document.getElementById("avatarFileInput");
     document.getElementById("chooseAvatarBtn").addEventListener("click", () => avatarFileInput.click());
@@ -1111,15 +1118,11 @@
     });
 
     async function setTyping(isTyping) {
-      if (!currentUser) return;
+      if (!currentUser || !currentRoom) return;
       await set(ref(rtdb, `typing/${currentUser.uid}`), {
-        username: currentUser.username, roomId: currentRoomId, isTyping, updatedAt: rtdbServerTimestamp()
+        username: currentUser.username, roomId: currentRoom.id, isTyping, updatedAt: rtdbServerTimestamp()
       }).catch(() => {});
     }
-
-    msgInput.addEventListener("focus", () => {
-      showDiag(`Input focused in ${formatRoomLabel(currentRoomId)} as @${currentUser?.username || "guest"}`, false);
-    });
 
     msgInput.addEventListener("input", () => {
       setTyping(true);
@@ -1128,32 +1131,26 @@
     });
 
     document.getElementById("openRoomBtn").addEventListener("click", async () => {
-      const raw = document.getElementById("dmUsernameInput").value.trim().toLowerCase().replace(/^@/, "");
-      if (!raw || !currentUser) return;
-      let targetRoom = raw;
+      const rawInput = document.getElementById("dmUsernameInput").value.trim().toLowerCase();
+      if (!rawInput || !currentUser) return;
       try {
-        const unameSnap = await getDoc(doc(db, "kone_usernames", raw));
-        if (unameSnap.exists()) {
-          const otherUid = unameSnap.data().uid;
-          uidByUsername[raw] = otherUid;
-          await ensureUserProfileLoaded(otherUid, raw);
-          targetRoom = "dm_" + [currentUser.uid, otherUid].sort().join("_");
+        if (rawInput.startsWith("room:")) {
+          const roomName = rawInput.slice(5).replace(/[^a-z0-9_-]/g, "");
+          if (!roomName) return;
+          selectRoom({ id: `room_${roomName}`, label: `#${roomName}`, peerUid: null, isPrivate: false, participants: [] });
+          return;
         }
-        if (!rooms.includes(targetRoom)) rooms.push(targetRoom);
-        switchRoom(targetRoom);
+        const uname = rawInput.replace(/^@/, "");
+        const unameSnap = await getDoc(doc(db, "kone_usernames", uname));
+        if (!unameSnap.exists()) { showDiag(`@${uname} not found.`, true); return; }
+        await openDMWithUid(unameSnap.data().uid, uname);
       } catch (err) {
         showDiag(`Room error: ${err.message}`, true);
       }
     });
 
-    document.getElementById("toRegister").addEventListener("click", () => {
-      authWrapper.classList.add("active");
-      overlayText.innerHTML = "WELCOME!";
-    });
-    document.getElementById("toLogin").addEventListener("click", () => {
-      authWrapper.classList.remove("active");
-      overlayText.innerHTML = "WELCOME<br />BACK!";
-    });
+    document.getElementById("toRegister").addEventListener("click", () => { authWrapper.classList.add("active"); overlayText.innerHTML = "WELCOME!"; });
+    document.getElementById("toLogin").addEventListener("click", () => { authWrapper.classList.remove("active"); overlayText.innerHTML = "WELCOME<br />BACK!"; });
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) { currentUser = null; showAuth(); return; }
@@ -1162,17 +1159,11 @@
         showChat({ uid: user.uid, username: saved.username, email: user.email });
         return;
       }
-      try {
-        const snap = await getDoc(doc(db, "kone_users", user.uid));
-        const d = snap.exists() ? snap.data() : {};
-        const username = normalizeUsername(d.username, user.email || user.uid);
-        const userObj = { uid: user.uid, username };
-        saveSession(userObj, true);
-        showChat({ uid: user.uid, username, email: user.email, avatarData: d.avatarData || "" });
-      } catch {
-        const fallbackUser = normalizeUsername("", user.email || user.uid);
-        showChat({ uid: user.uid, username: fallbackUser, email: user.email });
-      }
+      const snap = await getDoc(doc(db, "kone_users", user.uid)).catch(() => null);
+      const d = snap?.exists() ? snap.data() : {};
+      const username = normalizeUsername(d.username, user.email || user.uid);
+      saveSession({ uid: user.uid, username }, true);
+      showChat({ uid: user.uid, username, email: user.email, avatarData: d.avatarData || "" });
     });
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -1181,20 +1172,14 @@
       const password = document.getElementById("loginPassword").value;
       const pin = document.getElementById("loginPin").value.trim();
       const remember = document.getElementById("rememberMe").checked;
-
       const lockUntil = Number(localStorage.getItem("kone_pin_lock_until") || 0);
-      if (Date.now() < lockUntil) {
-        setStatus(`Locked for ${Math.ceil((lockUntil - Date.now()) / 1000)}s`);
-        return;
-      }
-
+      if (Date.now() < lockUntil) { setStatus(`Locked for ${Math.ceil((lockUntil - Date.now()) / 1000)}s`); return; }
       setStatus("Logging in...");
       try {
         await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
         const cred = await signInWithEmailAndPassword(auth, email, password);
         const snap = await getDoc(doc(db, "kone_users", cred.user.uid));
         const pinHash = await hashPin(pin);
-
         if (!snap.exists() || snap.data().pinHash !== pinHash) {
           const fails = Number(localStorage.getItem("kone_pin_fails") || 0) + 1;
           localStorage.setItem("kone_pin_fails", String(fails));
@@ -1202,20 +1187,16 @@
             localStorage.setItem("kone_pin_lock_until", String(Date.now() + LOCKOUT_MS));
             localStorage.setItem("kone_pin_fails", "0");
           }
-          clearSession();
-          await signOut(auth);
+          clearSession(); await signOut(auth);
           setStatus(`PIN mismatch (${fails}/${MAX_PIN_ATTEMPTS})`);
           return;
         }
         localStorage.setItem("kone_pin_fails", "0");
         const d = snap.data();
         const username = normalizeUsername(d.username, email);
-        const userObj = { uid: cred.user.uid, username };
-        saveSession(userObj, remember);
+        saveSession({ uid: cred.user.uid, username }, remember);
         showChat({ uid: cred.user.uid, username, email, avatarData: d.avatarData || "" });
-      } catch (err) {
-        setStatus(`Login error: ${err.message}`);
-      }
+      } catch (err) { setStatus(`Login error: ${err.message}`); }
     });
 
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
@@ -1225,91 +1206,67 @@
       const password = document.getElementById("regPassword").value;
       const pin = document.getElementById("regPin").value.trim();
       const remember = document.getElementById("rememberMe").checked;
-
       if (username.length < 3) { setStatus("Username must be >= 3 chars"); return; }
       setStatus("Creating account...");
       try {
         await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         const pinHash = await hashPin(pin);
-
         const unameRef = doc(db, "kone_usernames", username);
         const existing = await getDoc(unameRef);
         if (existing.exists() && existing.data()?.uid !== cred.user.uid) {
-          await signOut(auth);
-          setStatus(`@${username} is already taken.`);
-          return;
+          await signOut(auth); setStatus(`@${username} is already taken.`); return;
         }
-
         await setDoc(unameRef, { uid: cred.user.uid }, { merge: true });
-        await setDoc(doc(db, "kone_users", cred.user.uid), {
-          username, email, pinHash, avatarData: "", createdAt: Date.now()
-        });
-
-        const userObj = { uid: cred.user.uid, username };
-        saveSession(userObj, remember);
+        await setDoc(doc(db, "kone_users", cred.user.uid), { username, email, pinHash, avatarData: "", dmRooms: [], createdAt: Date.now() });
+        saveSession({ uid: cred.user.uid, username }, remember);
         showChat({ uid: cred.user.uid, username, email, avatarData: "" });
-      } catch (err) {
-        setStatus(`Register error: ${err.message}`);
-      }
+      } catch (err) { setStatus(`Register error: ${err.message}`); }
     });
+
+    async function sendMessagePayload(payload) {
+      if (!currentUser || !currentRoom) {
+        showDiag("Select a DM or room first.", true);
+        return;
+      }
+      await addDoc(collection(db, "kone_messages"), {
+        roomId: currentRoom.id,
+        isPrivate: Boolean(currentRoom.isPrivate),
+        participants: currentRoom.participants || [],
+        senderUid: currentUser.uid,
+        senderName: currentUser.username,
+        readBy: [currentUser.uid],
+        createdAt: serverTimestamp(),
+        ...payload
+      });
+      showDiag("Sent.", false);
+      playBeep("send");
+    }
 
     msgForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) {
-        showDiag("Send blocked: currentUser is null (re-login required).", true);
-        return;
-      }
       const text = msgInput.value.trim();
       if (!text) return;
       msgInput.value = "";
       clearTimeout(typingTimer);
       await setTyping(false);
-
-      try {
-        await addDoc(collection(db, "kone_messages"), {
-          roomId: currentRoomId,
-          senderUid: currentUser.uid,
-          senderName: currentUser.username,
-          text,
-          readBy: [currentUser.uid],
-          createdAt: serverTimestamp()
-        });
-        showDiag("Sent.", false);
-        playBeep("send");
-      } catch (err) {
-        showDiag(`Send Error [${err.code || "err"}]: ${err.message}`, true);
-      }
+      try { await sendMessagePayload({ text }); }
+      catch (err) { showDiag(`Send Error: ${err.message}`, true); }
     });
 
-    // Compressed photo (0 budget)
     document.getElementById("attachBtn").addEventListener("click", () => imageInput.click());
     imageInput.addEventListener("change", async () => {
       const file = imageInput.files?.[0];
-      if (!file || !currentUser) return;
+      if (!file) return;
       try {
         const mediaData = await compressImageToDataUrl(file);
-        await addDoc(collection(db, "kone_messages"), {
-          roomId: currentRoomId,
-          senderUid: currentUser.uid,
-          senderName: currentUser.username,
-          text: "",
-          mediaData,
-          mediaType: "image",
-          readBy: [currentUser.uid],
-          createdAt: serverTimestamp()
-        });
-        showDiag("Photo sent.", false);
-        playBeep("send");
-      } catch (err) {
-        showDiag(`Photo Error: ${err.message}`, true);
-      }
+        await sendMessagePayload({ text: "", mediaData, mediaType: "image" });
+      } catch (err) { showDiag(`Photo Error: ${err.message}`, true); }
       imageInput.value = "";
     });
 
-    // Short voice note (0 budget)
     voiceBtn.addEventListener("click", async () => {
-      if (!currentUser) return;
+      if (!currentUser || !currentRoom) return;
       if (!mediaRecorder || mediaRecorder.state === "inactive") {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1321,55 +1278,29 @@
             const blob = new Blob(audioChunks, { type: "audio/webm" });
             try {
               const mediaData = await blobToDataUrl(blob);
-              await addDoc(collection(db, "kone_messages"), {
-                roomId: currentRoomId,
-                senderUid: currentUser.uid,
-                senderName: currentUser.username,
-                text: "",
-                mediaData,
-                mediaType: "audio",
-                readBy: [currentUser.uid],
-                createdAt: serverTimestamp()
-              });
-              showDiag("Voice note sent.", false);
-              playBeep("send");
-            } catch (err) {
-              showDiag(`Voice Error: ${err.message}`, true);
-            }
+              await sendMessagePayload({ text: "", mediaData, mediaType: "audio" });
+            } catch (err) { showDiag(`Voice Error: ${err.message}`, true); }
           };
           mediaRecorder.start();
-          voiceBtn.textContent = "Stop";
-          voiceBtn.classList.add("recording");
-        } catch (err) {
-          showDiag(`Mic Error: ${err.message}`, true);
-        }
+          voiceBtn.textContent = "Stop"; voiceBtn.classList.add("recording");
+        } catch (err) { showDiag(`Mic Error: ${err.message}`, true); }
       } else {
         mediaRecorder.stop();
-        voiceBtn.textContent = "Voice";
-        voiceBtn.classList.remove("recording");
+        voiceBtn.textContent = "Voice"; voiceBtn.classList.remove("recording");
       }
     });
 
-    // Lock / Unlock
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      lockMsg.textContent = "Enter your PIN to unlock.";
-      lockModal.classList.add("show");
-    });
+    document.getElementById("lockBtn").addEventListener("click", () => { lockMsg.textContent = "Enter your PIN to unlock."; lockModal.classList.add("show"); });
     document.getElementById("unlockForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
       const pinHash = await hashPin(document.getElementById("unlockPinInput").value.trim());
       const snap = await getDoc(doc(db, "kone_users", currentUser.uid));
       if (snap.exists() && snap.data().pinHash === pinHash) {
-        document.getElementById("unlockPinInput").value = "";
-        lockModal.classList.remove("show");
-        resetIdleTimer();
-      } else {
-        lockMsg.textContent = "Wrong PIN!";
-      }
+        document.getElementById("unlockPinInput").value = ""; lockModal.classList.remove("show"); resetIdleTimer();
+      } else { lockMsg.textContent = "Wrong PIN!"; }
     });
 
-    // Reset PIN
     document.getElementById("openResetPinBtn").addEventListener("click", () => resetPinModal.classList.add("show"));
     document.getElementById("closeResetPinBtn").addEventListener("click", () => resetPinModal.classList.remove("show"));
     document.getElementById("resetPinForm").addEventListener("submit", async (e) => {
@@ -1381,11 +1312,8 @@
         const cred = await signInWithEmailAndPassword(auth, email, password);
         const newHash = await hashPin(newPin);
         await updateDoc(doc(db, "kone_users", cred.user.uid), { pinHash: newHash });
-        resetPinModal.classList.remove("show");
-        setStatus("PIN updated. Login now.");
-      } catch (err) {
-        alert("PIN reset error: " + err.message);
-      }
+        resetPinModal.classList.remove("show"); setStatus("PIN updated. Login now.");
+      } catch (err) { alert("PIN reset error: " + err.message); }
     });
 
     soundToggleBtn.addEventListener("click", () => {
@@ -1395,14 +1323,10 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       if (currentUser) {
-        await set(ref(rtdb, `status/${currentUser.uid}`), {
-          username: currentUser.username, online: false, lastSeen: rtdbServerTimestamp()
-        }).catch(() => {});
+        await set(ref(rtdb, `status/${currentUser.uid}`), { username: currentUser.username, online: false, lastSeen: rtdbServerTimestamp() }).catch(() => {});
         await set(ref(rtdb, `typing/${currentUser.uid}`), null).catch(() => {});
       }
-      clearSession();
-      await signOut(auth);
-      showAuth();
+      clearSession(); await signOut(auth); showAuth();
     });
   </script>
 </body>
