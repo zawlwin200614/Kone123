@@ -1221,16 +1221,21 @@
       const remember = document.getElementById("rememberMe").checked;
 
       if (username.length < 3) { setStatus("Username must be >= 3 chars"); return; }
-      setStatus("Checking username...");
+      setStatus("Creating account...");
       try {
-        const existing = await getDoc(doc(db, "kone_usernames", username));
-        if (existing.exists()) { setStatus(`@${username} is already taken.`); return; }
-
         await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         const pinHash = await hashPin(pin);
 
-        await setDoc(doc(db, "kone_usernames", username), { uid: cred.user.uid });
+        const unameRef = doc(db, "kone_usernames", username);
+        const existing = await getDoc(unameRef);
+        if (existing.exists() && existing.data()?.uid !== cred.user.uid) {
+          await signOut(auth);
+          setStatus(`@${username} is already taken.`);
+          return;
+        }
+
+        await setDoc(unameRef, { uid: cred.user.uid }, { merge: true });
         await setDoc(doc(db, "kone_users", cred.user.uid), {
           username, email, pinHash, avatarData: "", createdAt: Date.now()
         });
