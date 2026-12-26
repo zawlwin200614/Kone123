@@ -579,7 +579,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
-      collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp
+      collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getDatabase, ref, set, onValue, onDisconnect, serverTimestamp as rtdbServerTimestamp
@@ -650,6 +650,7 @@
     let uidByUsername = {};
     let activePeer = null;
     let lastRoomDocs = [];
+    const markedReadIds = new Set();
 
     const IDLE_MS = 3 * 60 * 1000;
     const MAX_PIN_ATTEMPTS = 5;
@@ -988,10 +989,15 @@
           });
 
           docs.forEach((d) => {
-            if (currentUser && d.senderUid !== currentUser.uid && !(d.readBy || []).includes(currentUser.uid)) {
+            const readBy = Array.isArray(d.readBy) ? d.readBy : [];
+            if (currentUser && d.senderUid && d.senderUid !== currentUser.uid && !readBy.includes(currentUser.uid) && !markedReadIds.has(d.id)) {
+              markedReadIds.add(d.id);
               updateDoc(doc(db, "kone_messages", d.id), {
-                readBy: [...(d.readBy || []), currentUser.uid]
-              }).catch((err) => showDiag(`Read receipt error: ${err.message}`, true));
+                readBy: arrayUnion(currentUser.uid)
+              }).catch((err) => {
+                markedReadIds.delete(d.id);
+                showDiag(`Read receipt error: ${err.message}`, true);
+              });
             }
           });
 
