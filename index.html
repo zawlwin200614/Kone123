@@ -7,12 +7,14 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      min-height: 100vh;
+      height: 100dvh;
+      width: 100vw;
       display: grid;
       place-items: center;
       background: #06090f;
       color: #e6f7ff;
       padding: 12px;
+      overflow: hidden;
     }
     .hidden { display: none !important; }
 
@@ -127,13 +129,14 @@
     /* ================= CHAT UI ================= */
     .chat-shell {
       width: min(1060px, 100%);
-      height: 88vh;
+      height: 100%;
+      max-height: 92dvh;
       border: 2px solid #00ffff;
       border-radius: 12px;
       box-shadow: 0 0 24px rgba(0,212,255,0.35);
       background: #090d16;
       display: grid;
-      grid-template-columns: 270px 1fr;
+      grid-template-columns: 270px minmax(0, 1fr);
       overflow: hidden;
     }
     .sidebar {
@@ -144,11 +147,13 @@
       gap: 10px;
       background: #070b13;
       min-height: 0;
+      overflow-y: auto;
     }
     .brand { font-size: 16px; font-weight: 800; color: #00ffff; }
     .room-box { display: flex; gap: 6px; }
     .room-box input {
       flex: 1;
+      min-width: 0;
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid rgba(0,255,255,0.3);
@@ -166,6 +171,8 @@
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .room-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
     .room-item {
@@ -199,10 +206,11 @@
     }
 
     .chat-main {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
       min-width: 0;
       min-height: 0;
+      height: 100%;
       overflow: hidden;
     }
     .chat-header {
@@ -212,9 +220,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
     }
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
     .ghost-btn {
       padding: 6px 11px;
       border-radius: 8px;
@@ -224,6 +231,7 @@
       font-weight: 600;
       font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .diag-banner {
       margin: 8px 16px 0;
@@ -237,7 +245,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      flex-shrink: 0;
     }
     .diag-banner.ok {
       border-color: rgba(0, 255, 255, 0.45);
@@ -252,10 +259,11 @@
       padding: 2px 8px;
       font-size: 11px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .messages {
-      flex: 1;
       min-height: 0;
+      height: 100%;
       padding: 16px;
       overflow-y: auto;
       overflow-x: hidden;
@@ -265,7 +273,7 @@
     }
     .msg {
       flex-shrink: 0;
-      max-width: 72%;
+      max-width: min(72%, 520px);
       padding: 10px 13px;
       border-radius: 10px;
       background: #10192b;
@@ -275,18 +283,17 @@
       overflow-wrap: anywhere;
     }
     .msg.mine { align-self: flex-end; background: #00384b; border-color: #00ffff; }
-    .msg .meta { font-size: 11px; color: #8ad6ee; margin-bottom: 4px; display: flex; gap: 8px; }
+    .msg .meta { font-size: 11px; color: #8ad6ee; margin-bottom: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
     .msg .actions { margin-top: 6px; display: flex; gap: 8px; font-size: 11px; }
     .msg .actions button { background: none; border: none; color: #00ffff; cursor: pointer; text-decoration: underline; }
-    .msg img { max-width: 240px; border-radius: 8px; margin-top: 6px; display: block; }
-    .msg audio { width: 220px; margin-top: 6px; display: block; }
+    .msg img { max-width: 100%; width: 240px; border-radius: 8px; margin-top: 6px; display: block; }
+    .msg audio { max-width: 100%; width: 240px; margin-top: 6px; display: block; }
 
     .typing-bar {
       padding: 0 16px 6px;
       font-size: 12px;
       color: #00ffff;
       min-height: 20px;
-      flex-shrink: 0;
     }
     .composer {
       display: flex;
@@ -294,11 +301,12 @@
       padding: 10px 14px;
       border-top: 1px solid rgba(0,255,255,0.2);
       align-items: center;
-      flex-shrink: 0;
       background: #090d16;
+      min-width: 0;
     }
     .composer input[type="text"] {
       flex: 1;
+      min-width: 0;
       padding: 10px 14px;
       border-radius: 999px;
       border: 1px solid rgba(0,255,255,0.35);
@@ -307,7 +315,7 @@
       outline: none;
     }
     .icon-btn {
-      padding: 9px 11px;
+      padding: 9px 12px;
       border-radius: 999px;
       border: 1px solid rgba(0,255,255,0.4);
       background: #0f1829;
@@ -315,6 +323,8 @@
       cursor: pointer;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .icon-btn.recording { background: #991b1b; color: #fff; border-color: #f87171; }
     .send-btn {
@@ -325,6 +335,8 @@
       color: #041018;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* ================= MODALS ================= */
@@ -359,10 +371,11 @@
     }
 
     @media (max-width: 800px) {
-      .chat-shell { grid-template-columns: 1fr; height: 94vh; }
-      .sidebar { max-height: 175px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
+      .chat-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); max-height: 96dvh; }
+      .sidebar { max-height: 150px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
     }
     @media (max-width: 720px) {
+      body { overflow: auto; }
       .auth-wrapper { min-height: 620px; }
       .overlay-panel { display: none; }
       .credentials-panel { width: 100%; position: relative; height: auto; padding: 36px 24px; }
@@ -499,7 +512,9 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    if (window.location.protocol !== "file:") {
+      isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    }
     const auth = getAuth(app);
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
@@ -600,11 +615,17 @@
       (remember ? localStorage : sessionStorage).setItem("kone_user", JSON.stringify(userObj));
     }
     function getSession() {
-      return JSON.parse(sessionStorage.getItem("kone_user") || localStorage.getItem("kone_user") || "null");
+      try {
+        return JSON.parse(sessionStorage.getItem("kone_user") || localStorage.getItem("kone_user") || "null");
+      } catch {
+        return null;
+      }
     }
     function clearSession() {
-      sessionStorage.removeItem("kone_user");
-      localStorage.removeItem("kone_user");
+      try {
+        sessionStorage.removeItem("kone_user");
+        localStorage.removeItem("kone_user");
+      } catch {}
     }
 
     async function hashPin(pin) {
@@ -858,10 +879,22 @@
       overlayText.innerHTML = "WELCOME<br />BACK!";
     });
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (!user) { currentUser = null; showAuth(); return; }
       const saved = getSession();
-      if (saved && saved.uid === user.uid) showChat(saved);
+      if (saved && saved.uid === user.uid) {
+        showChat(saved);
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "kone_users", user.uid));
+        const username = snap.exists() ? (snap.data().username || user.email) : user.email;
+        const userObj = { uid: user.uid, username };
+        saveSession(userObj, true);
+        showChat(userObj);
+      } catch {
+        showChat({ uid: user.uid, username: user.email || user.uid });
+      }
     });
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
