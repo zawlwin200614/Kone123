@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kone Private Messenger</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #06090f;
+      color: #e6f7ff;
+      padding: 12px;
+    }
+    .hidden { display: none !important; }
+
+    /* ================= AUTH UI ================= */
+    .auth-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 840px;
+      min-height: 560px;
+      border: 2px solid #00ffff;
+      border-radius: 12px;
+      box-shadow: 0 0 25px #00d4ff;
+      overflow: hidden;
+      background: #090d16;
+    }
+    .credentials-panel {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px 36px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      z-index: 2;
+    }
+    .login-panel { left: 0; }
+    .register-panel {
+      right: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(60px);
+    }
+    .auth-wrapper.active .login-panel { opacity: 0; pointer-events: none; transform: translateX(-60px); }
+    .auth-wrapper.active .register-panel { opacity: 1; pointer-events: auto; transform: translateX(0); }
+
+    h2 { font-size: 25px; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(255,255,255,0.35);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-bottom-color: #00ffff; }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0 12px;
+      font-size: 12.5px;
+      color: #9ec8dc;
+    }
+    .remember-row { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .remember-row input { accent-color: #00ffff; cursor: pointer; }
+    .link-btn { color: #00ffff; background: none; border: none; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00b4ff, #00ffff);
+      color: #041018;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0,255,255,0.4);
+    }
+    .switch-text { margin-top: 12px; text-align: center; font-size: 13px; color: #9ec8dc; }
+    .switch-text a { color: #00ffff; font-weight: 600; cursor: pointer; text-decoration: none; }
+
+    .overlay-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 50%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background: linear-gradient(135deg, #00384d 0%, #00b8d4 55%, #00ffff 100%);
+      clip-path: polygon(18% 0, 100% 0, 100% 100%, 0% 100%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.65s ease;
+      z-index: 3;
+    }
+    .auth-wrapper.active .overlay-panel {
+      transform: translateX(-100%);
+      clip-path: polygon(0 0, 82% 0, 100% 100%, 0% 100%);
+    }
+    .overlay-text { font-size: 32px; font-weight: 900; line-height: 1.15; color: #04141c; }
+    .status-box {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #04141c;
+      background: rgba(255,255,255,0.38);
+      padding: 8px 12px;
+      border-radius: 8px;
+      max-width: 270px;
+      word-break: break-word;
+    }
+
+    /* ================= CHAT UI ================= */
+    .chat-shell {
+      width: min(1060px, 100%);
+      height: 88vh;
+      border: 2px solid #00ffff;
+      border-radius: 12px;
+      box-shadow: 0 0 24px rgba(0,212,255,0.35);
+      background: #090d16;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      overflow: hidden;
+    }
+    .sidebar {
+      border-right: 1px solid rgba(0,255,255,0.2);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #070b13;
+    }
+    .brand { font-size: 16px; font-weight: 800; color: #00ffff; }
+    .room-box { display: flex; gap: 6px; }
+    .room-box input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,255,255,0.3);
+      background: #0d1422;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .small-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #00ffff;
+      color: #041018;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .room-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .room-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #0f1728;
+      border: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .room-item.active { border-color: #00ffff; background: #0d2633; }
+    .badge {
+      background: #00ffff;
+      color: #041018;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .online-title { font-size: 11px; color: #7ec8e3; text-transform: uppercase; margin-top: 4px; }
+    .online-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .online-pill {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0,255,255,0.14);
+      border: 1px solid rgba(0,255,255,0.35);
+    }
+
+    .chat-main { display: flex; flex-direction: column; min-width: 0; }
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(0,255,255,0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-actions { display: flex; gap: 8px; }
+    .ghost-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,255,255,0.45);
+      background: transparent;
+      color: #00ffff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 72%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #10192b;
+      border: 1px solid rgba(0,255,255,0.2);
+      font-size: 14px;
+      align-self: flex-start;
+    }
+    .msg.mine { align-self: flex-end; background: #00384b; border-color: #00ffff; }
+    .msg .meta { font-size: 11px; color: #8ad6ee; margin-bottom: 4px; display: flex; gap: 8px; }
+    .msg .actions { margin-top: 6px; display: flex; gap: 8px; font-size: 11px; }
+    .msg .actions button { background: none; border: none; color: #00ffff; cursor: pointer; text-decoration: underline; }
+    .msg img { max-width: 240px; border-radius: 8px; margin-top: 6px; display: block; }
+    .msg audio { width: 220px; margin-top: 6px; display: block; }
+
+    .typing-bar { padding: 0 16px 6px; font-size: 12px; color: #00ffff; min-height: 20px; }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(0,255,255,0.2);
+      align-items: center;
+    }
+    .composer input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,255,255,0.35);
+      background: #06090f;
+      color: #fff;
+      outline: none;
+    }
+    .icon-btn {
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,255,255,0.4);
+      background: #0f1829;
+      color: #00ffff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .icon-btn.recording { background: #991b1b; color: #fff; border-color: #f87171; }
+    .send-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00b4ff, #00ffff);
+      color: #041018;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= MODALS ================= */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3,7,13,0.85);
+      display: none;
+      place-items: center;
+      z-index: 90;
+    }
+    .modal.show { display: grid; }
+    .modal-card {
+      width: min(92vw, 370px);
+      background: #0b1322;
+      border: 1.5px solid #00ffff;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 0 24px rgba(0,255,255,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-card h3 { color: #00ffff; }
+    .modal-card input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,255,255,0.35);
+      background: #06090f;
+      color: #fff;
+      outline: none;
+    }
+
+    @media (max-width: 800px) {
+      .chat-shell { grid-template-columns: 1fr; height: 94vh; }
+      .sidebar { max-height: 175px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
+    }
+    @media (max-width: 720px) {
+      .auth-wrapper { min-height: 620px; }
+      .overlay-panel { display: none; }
+      .credentials-panel { width: 100%; position: relative; height: auto; padding: 36px 24px; }
+      .register-panel { display: none; opacity: 1; pointer-events: auto; transform: none; }
+      .auth-wrapper.active .login-panel { display: none; }
+      .auth-wrapper.active .register-panel { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div class="auth-wrapper" id="authWrapper">
+    <form class="credentials-panel login-panel" id="loginForm">
+      <h2>Login</h2>
+      <div class="field"><input type="email" id="loginEmail" placeholder="Email" required /></div>
+      <div class="field"><input type="password" id="loginPassword" placeholder="Password" required /></div>
+      <div class="field"><input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="4–6 Digit PIN" required /></div>
+      <div class="row-between">
+        <label class="remember-row"><input type="checkbox" id="rememberMe" checked /> Remember me</label>
+        <button type="button" class="link-btn" id="openResetPinBtn">Reset PIN</button>
+      </div>
+      <button class="btn" type="submit">Login</button>
+      <p class="switch-text">Don't have an account?<br /><a id="toRegister">Sign Up</a></p>
+    </form>
+
+    <form class="credentials-panel register-panel" id="registerForm">
+      <h2>Register</h2>
+      <div class="field"><input type="text" id="regUsername" placeholder="Username (unique, a-z0-9_)" required /></div>
+      <div class="field"><input type="email" id="regEmail" placeholder="Email" required /></div>
+      <div class="field"><input type="password" id="regPassword" placeholder="Password (min 6 chars)" required /></div>
+      <div class="field"><input type="password" id="regPin" inputmode="numeric" maxlength="6" placeholder="Set 4–6 Digit PIN" required /></div>
+      <button class="btn" type="submit">Register</button>
+      <p class="switch-text">Already have an account?<br /><a id="toLogin">Sign In</a></p>
+    </form>
+
+    <div class="overlay-panel">
+      <div class="overlay-text" id="overlayText">WELCOME<br />BACK!</div>
+      <div class="status-box" id="statusBox">0 Budget Ready</div>
+    </div>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div class="chat-shell hidden" id="chatShell">
+    <aside class="sidebar">
+      <div class="brand">Kone Private Messenger</div>
+      <div class="room-box">
+        <input type="text" id="dmUsernameInput" placeholder="DM @username or room" />
+        <button class="small-btn" id="openRoomBtn">Go</button>
+      </div>
+      <div class="room-list" id="roomList"></div>
+      <div class="online-title">Online</div>
+      <div class="online-list" id="onlineList"></div>
+    </aside>
+
+    <section class="chat-main">
+      <header class="chat-header">
+        <div>
+          <h1 id="roomTitle" style="font-size:17px;color:#00ffff;">#general</h1>
+          <small id="userLabel" style="color:#9ec8dc;">Connected</small>
+        </div>
+        <div class="header-actions">
+          <button class="ghost-btn" id="soundToggleBtn">Sound: ON</button>
+          <button class="ghost-btn" id="lockBtn">Lock</button>
+          <button class="small-btn" id="logoutBtn">Logout</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages"></div>
+      <div class="typing-bar" id="typingBar"></div>
+
+      <form class="composer" id="msgForm">
+        <input type="file" id="imageInput" class="hidden" accept="image/*" />
+        <button type="button" class="icon-btn" id="attachBtn" title="Send compressed photo (Free)">Photo</button>
+        <button type="button" class="icon-btn" id="voiceBtn" title="Record short voice note (Free)">Voice</button>
+        <input type="text" id="msgInput" placeholder="Write a private message..." autocomplete="off" />
+        <button type="submit" class="send-btn">Send</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- AUTO-LOCK / PIN UNLOCK MODAL -->
+  <div class="modal" id="lockModal">
+    <form class="modal-card" id="unlockForm">
+      <h3>Session Locked</h3>
+      <p style="font-size:12.5px;color:#b8e6f8;" id="lockMsg">Enter your PIN to unlock.</p>
+      <input type="password" id="unlockPinInput" inputmode="numeric" maxlength="6" placeholder="PIN" required />
+      <button type="submit" class="btn">Unlock</button>
+    </form>
+  </div>
+
+  <!-- PIN RESET MODAL -->
+  <div class="modal" id="resetPinModal">
+    <form class="modal-card" id="resetPinForm">
+      <h3>Reset PIN</h3>
+      <p style="font-size:12.5px;color:#b8e6f8;">Verify your Firebase account password to set a new PIN.</p>
+      <input type="email" id="resetEmail" placeholder="Email" required />
+      <input type="password" id="resetPassword" placeholder="Current Password" required />
+      <input type="password" id="resetNewPin" inputmode="numeric" maxlength="6" placeholder="New 4–6 Digit PIN" required />
+      <button type="submit" class="btn">Update PIN</button>
+      <button type="button" class="ghost-btn" id="closeResetPinBtn">Cancel</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      onAuthStateChanged, signOut, setPersistence,
+      browserLocalPersistence, browserSessionPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
+      collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getDatabase, ref, set, onValue, onDisconnect, serverTimestamp as rtdbServerTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCelaFi6gQTY3Yp_M3qFIY1zrBOWWWsND4",
+      authDomain: "kone-private-messenger.firebaseapp.com",
+      projectId: "kone-private-messenger",
+      databaseURL: "https://kone-private-messenger-default-rtdb.firebaseio.com",
+      messagingSenderId: "1087628676225",
+      appId: "1:1087628676225:web:b37a954e4b321c5f9e5180",
+      measurementId: "G-W0EVLMT4JW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const authWrapper = document.getElementById("authWrapper");
+    const chatShell = document.getElementById("chatShell");
+    const overlayText = document.getElementById("overlayText");
+    const statusBox = document.getElementById("statusBox");
+    const userLabel = document.getElementById("userLabel");
+    const roomTitle = document.getElementById("roomTitle");
+    const roomListEl = document.getElementById("roomList");
+    const onlineListEl = document.getElementById("onlineList");
+    const messagesEl = document.getElementById("messages");
+    const typingBar = document.getElementById("typingBar");
+    const msgForm = document.getElementById("msgForm");
+    const msgInput = document.getElementById("msgInput");
+    const imageInput = document.getElementById("imageInput");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const lockModal = document.getElementById("lockModal");
+    const lockMsg = document.getElementById("lockMsg");
+    const resetPinModal = document.getElementById("resetPinModal");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+    let currentUser = null;
+    let currentRoomId = "general";
+    let rooms = ["general"];
+    let unreadCounts = { general: 0 };
+    let unsubscribeMsgs = null;
+    let unsubscribeStatus = null;
+    let unsubscribeTyping = null;
+    let typingTimer = null;
+    let idleTimer = null;
+    let soundEnabled = true;
+    let initialLoadDone = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    const IDLE_MS = 3 * 60 * 1000;
+    const MAX_PIN_ATTEMPTS = 5;
+    const LOCKOUT_MS = 60 * 1000;
+    const MAX_MEDIA_CHARS = 520000; // stays under Firestore 1MB doc limit
+
+    const setStatus = (t) => { statusBox.textContent = t; };
+
+    function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 740;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch {}
+    }
+
+    function saveSession(userObj, remember) {
+      sessionStorage.removeItem("kone_user");
+      localStorage.removeItem("kone_user");
+      (remember ? localStorage : sessionStorage).setItem("kone_user", JSON.stringify(userObj));
+    }
+    function getSession() {
+      return JSON.parse(sessionStorage.getItem("kone_user") || localStorage.getItem("kone_user") || "null");
+    }
+    function clearSession() {
+      sessionStorage.removeItem("kone_user");
+      localStorage.removeItem("kone_user");
+    }
+
+    async function hashPin(pin) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function compressImageToDataUrl(file, maxSide = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const reader = new FileReader();
+        reader.onload = () => { img.src = reader.result; };
+        reader.onerror = reject;
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; }
+            else { width = Math.round((width * maxSide) / height); height = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          if (dataUrl.length > MAX_MEDIA_CHARS) reject(new Error("Photo too large even after compression."));
+          else resolve(dataUrl);
+        };
+        img.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (String(reader.result).length > MAX_MEDIA_CHARS) reject(new Error("Voice note too long for free chat."));
+          else resolve(reader.result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function renderRooms() {
+      roomListEl.innerHTML = rooms.map((r) => {
+        const count = unreadCounts[r] || 0;
+        return `
+          <div class="room-item ${r === currentRoomId ? "active" : ""}" data-room="${escapeHtml(r)}">
+            <span>#${escapeHtml(r)}</span>
+            ${count ? `<span class="badge">${count}</span>` : ""}
+          </div>
+        `;
+      }).join("");
+      roomListEl.querySelectorAll(".room-item").forEach((el) => {
+        el.addEventListener("click", () => switchRoom(el.dataset.room));
+      });
+    }
+
+    function switchRoom(roomId) {
+      currentRoomId = roomId;
+      unreadCounts[roomId] = 0;
+      roomTitle.textContent = `#${roomId}`;
+      renderRooms();
+      startMessageListener();
+    }
+
+    function resetIdleTimer() {
+      if (!currentUser || chatShell.classList.contains("hidden")) return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        lockMsg.textContent = "Locked due to inactivity. Enter your PIN.";
+        lockModal.classList.add("show");
+      }, IDLE_MS);
+    }
+    ["click", "keydown", "mousemove", "touchstart"].forEach((ev) =>
+      window.addEventListener(ev, resetIdleTimer, { passive: true })
+    );
+
+    function showAuth() {
+      clearTimeout(idleTimer);
+      chatShell.classList.add("hidden");
+      authWrapper.classList.remove("hidden");
+      [unsubscribeMsgs, unsubscribeStatus, unsubscribeTyping].forEach((u) => u && u());
+      unsubscribeMsgs = unsubscribeStatus = unsubscribeTyping = null;
+    }
+
+    function showChat(userObj) {
+      currentUser = userObj;
+      userLabel.textContent = `@${userObj.username}`;
+      authWrapper.classList.add("hidden");
+      chatShell.classList.remove("hidden");
+      renderRooms();
+      startMessageListener();
+      startPresenceAndTyping(userObj);
+      resetIdleTimer();
+    }
+
+    function startMessageListener() {
+      if (unsubscribeMsgs) unsubscribeMsgs();
+      initialLoadDone = false;
+      const q = query(
+        collection(db, "kone_messages"),
+        where("roomId", "==", currentRoomId),
+        orderBy("createdAt", "desc"),
+        limit(50)
+      );
+      unsubscribeMsgs = onSnapshot(q, (snap) => {
+        const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
+        if (initialLoadDone && snap.docChanges().some((c) => c.type === "added")) {
+          const added = snap.docChanges().find((c) => c.type === "added")?.doc.data();
+          if (added && added.senderUid !== currentUser?.uid) {
+            playBeep();
+            if (document.hidden) unreadCounts[currentRoomId] = (unreadCounts[currentRoomId] || 0) + 1;
+            renderRooms();
+          }
+        }
+        initialLoadDone = true;
+
+        messagesEl.innerHTML = docs.map((m) => {
+          const mine = currentUser && m.senderUid === currentUser.uid;
+          const time = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+          const readers = Array.isArray(m.readBy) ? m.readBy.filter((u) => u !== m.senderUid) : [];
+          const receipt = mine ? (readers.length ? `Seen (${readers.length})` : "Sent") : "";
+          let body = `<div>${escapeHtml(m.text || "")}${m.edited ? " <small style='color:#7ec8e3;'>(edited)</small>" : ""}</div>`;
+          if (m.mediaData && m.mediaType === "image") body += `<img src="${m.mediaData}" alt="image" />`;
+          else if (m.mediaData && m.mediaType === "audio") body += `<audio controls src="${m.mediaData}"></audio>`;
+
+          return `
+            <div class="msg ${mine ? "mine" : ""}">
+              <div class="meta"><span>@${escapeHtml(m.senderName || "user")}</span><span>${time}</span><span>${receipt}</span></div>
+              ${body}
+              ${mine ? `<div class="actions"><button data-edit="${m.id}">Edit</button><button data-del="${m.id}">Delete</button></div>` : ""}
+            </div>
+          `;
+        }).join("");
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        docs.forEach((d) => {
+          if (currentUser && d.senderUid !== currentUser.uid && !(d.readBy || []).includes(currentUser.uid)) {
+            updateDoc(doc(db, "kone_messages", d.id), {
+              readBy: [...(d.readBy || []), currentUser.uid]
+            }).catch(() => {});
+          }
+        });
+
+        messagesEl.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.edit;
+            const current = docs.find((x) => x.id === id);
+            const nextText = prompt("Edit message:", current?.text || "");
+            if (nextText && nextText.trim()) {
+              await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true });
+            }
+          });
+        });
+        messagesEl.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (confirm("Delete this message?")) await deleteDoc(doc(db, "kone_messages", btn.dataset.del));
+          });
+        });
+      });
+    }
+
+    function startPresenceAndTyping(userObj) {
+      const statusRef = ref(rtdb, `status/${userObj.uid}`);
+      const typingRef = ref(rtdb, `typing/${userObj.uid}`);
+      onDisconnect(statusRef).set({ username: userObj.username, online: false, lastSeen: rtdbServerTimestamp() });
+      onDisconnect(typingRef).remove();
+      set(statusRef, { username: userObj.username, online: true, lastSeen: rtdbServerTimestamp() });
+
+      if (unsubscribeStatus) unsubscribeStatus();
+      unsubscribeStatus = onValue(ref(rtdb, "status"), (snap) => {
+        const data = snap.val() || {};
+        const online = Object.values(data).filter((u) => u && u.online);
+        onlineListEl.innerHTML = online.map((u) => `<span class="online-pill">● @${escapeHtml(u.username)}</span>`).join("");
+      });
+
+      if (unsubscribeTyping) unsubscribeTyping();
+      unsubscribeTyping = onValue(ref(rtdb, "typing"), (snap) => {
+        const data = snap.val() || {};
+        const others = Object.entries(data)
+          .filter(([uid, v]) => uid !== userObj.uid && v && v.isTyping && v.roomId === currentRoomId)
+          .map(([, v]) => `@${v.username}`);
+        typingBar.textContent = others.length ? `${others.join(", ")} typing...` : "";
+      });
+    }
+
+    async function setTyping(isTyping) {
+      if (!currentUser) return;
+      await set(ref(rtdb, `typing/${currentUser.uid}`), {
+        username: currentUser.username, roomId: currentRoomId, isTyping, updatedAt: rtdbServerTimestamp()
+      }).catch(() => {});
+    }
+
+    msgInput.addEventListener("input", () => {
+      setTyping(true);
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => setTyping(false), 1200);
+    });
+
+    document.getElementById("openRoomBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("dmUsernameInput").value.trim().toLowerCase().replace(/^@/, "");
+      if (!raw || !currentUser) return;
+      let targetRoom = raw;
+      const unameSnap = await getDoc(doc(db, "kone_usernames", raw));
+      if (unameSnap.exists()) {
+        const otherUid = unameSnap.data().uid;
+        targetRoom = "dm_" + [currentUser.uid, otherUid].sort().join("_");
+      }
+      if (!rooms.includes(targetRoom)) rooms.push(targetRoom);
+      switchRoom(targetRoom);
+    });
+
+    document.getElementById("toRegister").addEventListener("click", () => {
+      authWrapper.classList.add("active");
+      overlayText.innerHTML = "WELCOME!";
+    });
+    document.getElementById("toLogin").addEventListener("click", () => {
+      authWrapper.classList.remove("active");
+      overlayText.innerHTML = "WELCOME<br />BACK!";
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) { currentUser = null; showAuth(); return; }
+      const saved = getSession();
+      if (saved && saved.uid === user.uid) showChat(saved);
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const pin = document.getElementById("loginPin").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+
+      const lockUntil = Number(localStorage.getItem("kone_pin_lock_until") || 0);
+      if (Date.now() < lockUntil) {
+        setStatus(`Locked for ${Math.ceil((lockUntil - Date.now()) / 1000)}s`);
+        return;
+      }
+
+      setStatus("Logging in...");
+      try {
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const snap = await getDoc(doc(db, "kone_users", cred.user.uid));
+        const pinHash = await hashPin(pin);
+
+        if (!snap.exists() || snap.data().pinHash !== pinHash) {
+          const fails = Number(localStorage.getItem("kone_pin_fails") || 0) + 1;
+          localStorage.setItem("kone_pin_fails", String(fails));
+          if (fails >= MAX_PIN_ATTEMPTS) {
+            localStorage.setItem("kone_pin_lock_until", String(Date.now() + LOCKOUT_MS));
+            localStorage.setItem("kone_pin_fails", "0");
+          }
+          clearSession();
+          await signOut(auth);
+          setStatus(`PIN mismatch (${fails}/${MAX_PIN_ATTEMPTS})`);
+          return;
+        }
+        localStorage.setItem("kone_pin_fails", "0");
+        const userObj = { uid: cred.user.uid, username: snap.data().username || email };
+        saveSession(userObj, remember);
+        showChat(userObj);
+      } catch (err) {
+        setStatus(`Login error: ${err.message}`);
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const pin = document.getElementById("regPin").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+
+      if (username.length < 3) { setStatus("Username must be >= 3 chars"); return; }
+      setStatus("Checking username...");
+      try {
+        const existing = await getDoc(doc(db, "kone_usernames", username));
+        if (existing.exists()) { setStatus(`@${username} is already taken.`); return; }
+
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const pinHash = await hashPin(pin);
+
+        await setDoc(doc(db, "kone_usernames", username), { uid: cred.user.uid });
+        await setDoc(doc(db, "kone_users", cred.user.uid), {
+          username, email, pinHash, createdAt: Date.now()
+        });
+
+        const userObj = { uid: cred.user.uid, username };
+        saveSession(userObj, remember);
+        showChat(userObj);
+      } catch (err) {
+        setStatus(`Register error: ${err.message}`);
+      }
+    });
+
+    msgForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const text = msgInput.value.trim();
+      if (!text) return;
+      msgInput.value = "";
+      clearTimeout(typingTimer);
+      await setTyping(false);
+
+      await addDoc(collection(db, "kone_messages"), {
+        roomId: currentRoomId,
+        senderUid: currentUser.uid,
+        senderName: currentUser.username,
+        text,
+        readBy: [currentUser.uid],
+        createdAt: serverTimestamp()
+      });
+    });
+
+    // Compressed photo (0 budget)
+    document.getElementById("attachBtn").addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", async () => {
+      const file = imageInput.files?.[0];
+      if (!file || !currentUser) return;
+      try {
+        const mediaData = await compressImageToDataUrl(file);
+        await addDoc(collection(db, "kone_messages"), {
+          roomId: currentRoomId,
+          senderUid: currentUser.uid,
+          senderName: currentUser.username,
+          text: "",
+          mediaData,
+          mediaType: "image",
+          readBy: [currentUser.uid],
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        alert(err.message);
+      }
+      imageInput.value = "";
+    });
+
+    // Short voice note (0 budget)
+    voiceBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          try {
+            const mediaData = await blobToDataUrl(blob);
+            await addDoc(collection(db, "kone_messages"), {
+              roomId: currentRoomId,
+              senderUid: currentUser.uid,
+              senderName: currentUser.username,
+              text: "",
+              mediaData,
+              mediaType: "audio",
+              readBy: [currentUser.uid],
+              createdAt: serverTimestamp()
+            });
+          } catch (err) {
+            alert(err.message);
+          }
+        };
+        mediaRecorder.start();
+        voiceBtn.textContent = "Stop";
+        voiceBtn.classList.add("recording");
+      } else {
+        mediaRecorder.stop();
+        voiceBtn.textContent = "Voice";
+        voiceBtn.classList.remove("recording");
+      }
+    });
+
+    // Lock / Unlock
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      lockMsg.textContent = "Enter your PIN to unlock.";
+      lockModal.classList.add("show");
+    });
+    document.getElementById("unlockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const pinHash = await hashPin(document.getElementById("unlockPinInput").value.trim());
+      const snap = await getDoc(doc(db, "kone_users", currentUser.uid));
+      if (snap.exists() && snap.data().pinHash === pinHash) {
+        document.getElementById("unlockPinInput").value = "";
+        lockModal.classList.remove("show");
+        resetIdleTimer();
+      } else {
+        lockMsg.textContent = "Wrong PIN!";
+      }
+    });
+
+    // Reset PIN
+    document.getElementById("openResetPinBtn").addEventListener("click", () => resetPinModal.classList.add("show"));
+    document.getElementById("closeResetPinBtn").addEventListener("click", () => resetPinModal.classList.remove("show"));
+    document.getElementById("resetPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("resetEmail").value.trim();
+      const password = document.getElementById("resetPassword").value;
+      const newPin = document.getElementById("resetNewPin").value.trim();
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const newHash = await hashPin(newPin);
+        await updateDoc(doc(db, "kone_users", cred.user.uid), { pinHash: newHash });
+        resetPinModal.classList.remove("show");
+        setStatus("PIN updated. Login now.");
+      } catch (err) {
+        alert("PIN reset error: " + err.message);
+      }
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = `Sound: ${soundEnabled ? "ON" : "OFF"}`;
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (currentUser) {
+        await set(ref(rtdb, `status/${currentUser.uid}`), {
+          username: currentUser.username, online: false, lastSeen: rtdbServerTimestamp()
+        }).catch(() => {});
+        await set(ref(rtdb, `typing/${currentUser.uid}`), null).catch(() => {});
+      }
+      clearSession();
+      await signOut(auth);
+      showAuth();
+    });
+  </script>
+</body>
+</html>
