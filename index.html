@@ -940,14 +940,9 @@
       if (!currentRoom || !currentUser) return;
       initialLoadDone = false;
 
-      const filters = [where("roomId", "==", currentRoom.id)];
-      if (currentRoom.isPrivate) {
-        filters.push(where("participants", "array-contains", currentUser.uid));
-      }
-
       const q = query(
         collection(db, "kone_messages"),
-        ...filters,
+        where("roomId", "==", currentRoom.id),
         orderBy("createdAt", "desc"),
         limit(50)
       );
@@ -955,8 +950,13 @@
       unsubscribeMsgs = onSnapshot(
         q,
         async (snap) => {
-          showDiag(`${currentRoom.label} synced (${snap.size} msgs)`, false);
-          const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
+          let docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
+          if (currentRoom.isPrivate) {
+            docs = docs.filter((m) =>
+              !Array.isArray(m.participants) || !m.participants.length || m.participants.includes(currentUser.uid)
+            );
+          }
+          showDiag(`${currentRoom.label} synced (${docs.length} msgs)`, false);
 
           const uniqueSenders = [...new Set(docs.map((d) => d.senderUid).filter(Boolean))];
           await Promise.all(uniqueSenders.map((uid) => {
