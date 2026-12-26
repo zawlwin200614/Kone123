@@ -297,6 +297,7 @@
     }
     .composer {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 10px 14px;
       border-top: 1px solid rgba(0,255,255,0.2);
@@ -305,7 +306,7 @@
       min-width: 0;
     }
     .composer input[type="text"] {
-      flex: 1;
+      flex: 1 1 100%;
       min-width: 0;
       padding: 10px 14px;
       border-radius: 999px;
@@ -328,6 +329,7 @@
     }
     .icon-btn.recording { background: #991b1b; color: #fff; border-color: #f87171; }
     .send-btn {
+      margin-left: auto;
       padding: 10px 18px;
       border: none;
       border-radius: 999px;
@@ -454,9 +456,9 @@
 
       <form class="composer" id="msgForm">
         <input type="file" id="imageInput" class="hidden" accept="image/*" />
+        <input type="text" id="msgInput" placeholder="Write a private message..." autocomplete="off" />
         <button type="button" class="icon-btn" id="attachBtn" title="Send compressed photo (Free)">Photo</button>
         <button type="button" class="icon-btn" id="voiceBtn" title="Record short voice note (Free)">Voice</button>
-        <input type="text" id="msgInput" placeholder="Write a private message..." autocomplete="off" />
         <button type="submit" class="send-btn">Send</button>
       </form>
     </section>
@@ -562,6 +564,12 @@
 
     const setStatus = (t) => { statusBox.textContent = t; };
     const formatRoomLabel = (roomId) => (roomId === "chat" ? "Chat" : `#${roomId}`);
+    const normalizeUsername = (raw, fallback = "user") => {
+      const cleaned = String(raw || "").trim().toLowerCase().replace(/^@/, "");
+      if (cleaned && cleaned !== "null" && cleaned !== "undefined") return cleaned;
+      const emailPart = String(fallback || "").split("@")[0]?.replace(/[^a-z0-9_]/g, "");
+      return emailPart || "user";
+    };
 
     function showDiag(msg, isError = true) {
       diagBanner.classList.remove("hidden");
@@ -718,14 +726,18 @@
     }
 
     function showChat(userObj) {
-      currentUser = userObj;
-      userLabel.textContent = `@${userObj.username}`;
+      const safeUser = {
+        uid: userObj.uid,
+        username: normalizeUsername(userObj.username, userObj.email || userObj.uid)
+      };
+      currentUser = safeUser;
+      userLabel.textContent = `@${safeUser.username}`;
       roomTitle.textContent = formatRoomLabel(currentRoomId);
       authWrapper.classList.add("hidden");
       chatShell.classList.remove("hidden");
       renderRooms();
       startMessageListener();
-      startPresenceAndTyping(userObj);
+      startPresenceAndTyping(safeUser);
       resetIdleTimer();
     }
 
@@ -758,13 +770,14 @@
             const time = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
             const readers = Array.isArray(m.readBy) ? m.readBy.filter((u) => u !== m.senderUid) : [];
             const receipt = mine ? (readers.length ? `Seen (${readers.length})` : "Sent") : "";
+            const senderLabel = normalizeUsername(m.senderName, "user");
             let body = `<div>${escapeHtml(m.text || "")}${m.edited ? " <small style='color:#7ec8e3;'>(edited)</small>" : ""}</div>`;
             if (m.mediaData && m.mediaType === "image") body += `<img src="${m.mediaData}" alt="image" />`;
             else if (m.mediaData && m.mediaType === "audio") body += `<audio controls src="${m.mediaData}"></audio>`;
 
             return `
               <div class="msg ${mine ? "mine" : ""}">
-                <div class="meta"><span>@${escapeHtml(m.senderName || "user")}</span><span>${time}</span><span>${receipt}</span></div>
+                <div class="meta"><span>@${escapeHtml(senderLabel)}</span><span>${time}</span><span>${receipt}</span></div>
                 ${body}
                 ${mine ? `<div class="actions"><button data-edit="${m.id}">Edit</button><button data-del="${m.id}">Delete</button></div>` : ""}
               </div>
@@ -823,7 +836,7 @@
       unsubscribeStatus = onValue(ref(rtdb, "status"), (snap) => {
         const data = snap.val() || {};
         const online = Object.values(data).filter((u) => u && u.online);
-        onlineListEl.innerHTML = online.map((u) => `<span class="online-pill">● @${escapeHtml(u.username)}</span>`).join("");
+        onlineListEl.innerHTML = online.map((u) => `<span class="online-pill">● @${escapeHtml(normalizeUsername(u.username, "user"))}</span>`).join("");
       });
 
       if (unsubscribeTyping) unsubscribeTyping();
@@ -831,7 +844,7 @@
         const data = snap.val() || {};
         const others = Object.entries(data)
           .filter(([uid, v]) => uid !== userObj.uid && v && v.isTyping && v.roomId === currentRoomId)
-          .map(([, v]) => `@${v.username}`);
+          .map(([, v]) => `@${normalizeUsername(v.username, "user")}`);
         typingBar.textContent = others.length ? `${others.join(", ")} typing...` : "";
       });
     }
@@ -882,18 +895,19 @@
     onAuthStateChanged(auth, async (user) => {
       if (!user) { currentUser = null; showAuth(); return; }
       const saved = getSession();
-      if (saved && saved.uid === user.uid) {
-        showChat(saved);
+      if (saved && saved.uid === user.uid && saved.username && saved.username !== "null") {
+        showChat({ uid: user.uid, username: saved.username, email: user.email });
         return;
       }
       try {
         const snap = await getDoc(doc(db, "kone_users", user.uid));
-        const username = snap.exists() ? (snap.data().username || user.email) : user.email;
+        const username = normalizeUsername(snap.exists() ? snap.data().username : "", user.email || user.uid);
         const userObj = { uid: user.uid, username };
         saveSession(userObj, true);
-        showChat(userObj);
+        showChat({ uid: user.uid, username, email: user.email });
       } catch {
-        showChat({ uid: user.uid, username: user.email || user.uid });
+        const fallbackUser = normalizeUsername("", user.email || user.uid);
+        showChat({ uid: user.uid, username: fallbackUser, email: user.email });
       }
     });
 
@@ -930,9 +944,10 @@
           return;
         }
         localStorage.setItem("kone_pin_fails", "0");
-        const userObj = { uid: cred.user.uid, username: snap.data().username || email };
+        const username = normalizeUsername(snap.data().username, email);
+        const userObj = { uid: cred.user.uid, username };
         saveSession(userObj, remember);
-        showChat(userObj);
+        showChat({ uid: cred.user.uid, username, email });
       } catch (err) {
         setStatus(`Login error: ${err.message}`);
       }
@@ -963,7 +978,7 @@
 
         const userObj = { uid: cred.user.uid, username };
         saveSession(userObj, remember);
-        showChat(userObj);
+        showChat({ uid: cred.user.uid, username, email });
       } catch (err) {
         setStatus(`Register error: ${err.message}`);
       }
