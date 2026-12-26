@@ -641,8 +641,8 @@
     const peerStatusTextEl = document.getElementById("peerStatusText");
 
     let currentUser = null;
-    let currentRoom = null; // { id, label, peerUid, isPrivate, participants }
-    let savedRooms = []; // array of room objects
+    let currentRoom = null;
+    let savedRooms = [];
     let unreadCounts = {};
     let unsubscribeMsgs = null;
     let unsubscribeStatus = null;
@@ -851,10 +851,17 @@
     }
 
     function selectRoom(roomObj) {
-      currentRoom = roomObj;
-      unreadCounts[roomObj.id] = 0;
-      if (!savedRooms.some((r) => r.id === roomObj.id)) {
-        savedRooms.unshift(roomObj);
+      const normalized = {
+        ...roomObj,
+        isPrivate: roomObj.isPrivate !== false,
+        participants: Array.isArray(roomObj.participants) && roomObj.participants.length
+          ? roomObj.participants
+          : (currentUser && roomObj.peerUid ? [currentUser.uid, roomObj.peerUid] : [])
+      };
+      currentRoom = normalized;
+      unreadCounts[normalized.id] = 0;
+      if (!savedRooms.some((r) => r.id === normalized.id)) {
+        savedRooms.unshift(normalized);
         persistRooms();
       }
       renderRooms();
@@ -909,7 +916,6 @@
       if (docData.avatarData) currentUser.avatarData = docData.avatarData;
       userProfilesByUid[currentUser.uid] = { ...currentUser, loaded: true };
 
-      // Load saved DM rooms only (NO shared public chat room by default)
       let localRooms = [];
       try { localRooms = JSON.parse(localStorage.getItem(roomStorageKey()) || "[]"); } catch {}
       const cloudRooms = Array.isArray(docData.dmRooms) ? docData.dmRooms : [];
@@ -931,12 +937,17 @@
 
     function startMessageListener() {
       if (unsubscribeMsgs) unsubscribeMsgs();
-      if (!currentRoom) return;
+      if (!currentRoom || !currentUser) return;
       initialLoadDone = false;
+
+      const filters = [where("roomId", "==", currentRoom.id)];
+      if (currentRoom.isPrivate) {
+        filters.push(where("participants", "array-contains", currentUser.uid));
+      }
 
       const q = query(
         collection(db, "kone_messages"),
-        where("roomId", "==", currentRoom.id),
+        ...filters,
         orderBy("createdAt", "desc"),
         limit(50)
       );
@@ -1229,10 +1240,13 @@
         showDiag("Select a DM or room first.", true);
         return;
       }
+      const participants = currentRoom.isPrivate
+        ? [...new Set([currentUser.uid, ...(currentRoom.participants || []), currentRoom.peerUid].filter(Boolean))]
+        : [];
       await addDoc(collection(db, "kone_messages"), {
         roomId: currentRoom.id,
         isPrivate: Boolean(currentRoom.isPrivate),
-        participants: currentRoom.participants || [],
+        participants,
         senderUid: currentUser.uid,
         senderName: currentUser.username,
         readBy: [currentUser.uid],
