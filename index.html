@@ -996,8 +996,20 @@
     }
 
     /* ================= WEBRTC AUDIO / VIDEO CALLS ================= */
+    function createPeerConnection() {
+      const PeerCtor = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+      if (!PeerCtor) {
+        throw new Error("WebRTC is not supported in this browser.");
+      }
+      const conn = new PeerCtor(rtcConfig);
+      if (!conn || typeof conn.createOffer !== "function") {
+        throw new Error("Failed to initialize RTCPeerConnection.");
+      }
+      return conn;
+    }
+
     function setupPeerConnection(callId, isCaller) {
-      pc = new RTCPeerConnection(rtcConfig);
+      pc = createPeerConnection();
       if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
       pc.ontrack = (ev) => { if (ev.streams && ev.streams[0]) remoteVideo.srcObject = ev.streams[0]; };
 
@@ -1083,8 +1095,10 @@
         });
         showDiag(`CALL SIGNAL SENT → @${peerProf.username}`, false);
       } catch (err) {
-        callStateText.textContent = `Signal Error: ${err.message}`;
-        showDiag(`Call Signal Error: ${err.message}`, true);
+        const msg = err?.message || String(err);
+        callStateText.textContent = `Signal Error: ${msg}`;
+        showDiag(`Call Signal Error: ${msg}`, true);
+        endCall(false);
       }
     }
 
@@ -1129,8 +1143,10 @@
         await set(ref(rtdb, `calls/${callData.callId}/answer`), { type: answer.type, sdp: answer.sdp });
         await set(ref(rtdb, `calls/${callData.callId}/status`), "accepted");
       } catch (err) {
-        callStateText.textContent = `Answer Error: ${err.message}`;
-        showDiag(`Answer Error: ${err.message}`, true);
+        const msg = err?.message || String(err);
+        callStateText.textContent = `Answer Error: ${msg}`;
+        showDiag(`Answer Error: ${msg}`, true);
+        endCall(false);
       }
     }
 
