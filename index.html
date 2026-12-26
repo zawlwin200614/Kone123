@@ -136,7 +136,7 @@
       box-shadow: 0 0 24px rgba(0,212,255,0.35);
       background: #090d16;
       display: grid;
-      grid-template-columns: 280px minmax(0, 1fr);
+      grid-template-columns: 290px minmax(0, 1fr);
       overflow: hidden;
     }
     .sidebar {
@@ -184,6 +184,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .section-title { font-size: 11px; color: #7ec8e3; text-transform: uppercase; margin-top: 2px; }
     .room-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
     .room-item {
       padding: 9px 10px;
@@ -195,9 +196,11 @@
       align-items: center;
       cursor: pointer;
       font-size: 13px;
-      gap: 6px;
+      gap: 8px;
     }
     .room-item.active { border-color: #00ffff; background: #0d2633; }
+    .room-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .room-preview { font-size: 11px; color: #8ab8cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 145px; }
     .badge {
       background: #00ffff;
       color: #041018;
@@ -205,8 +208,8 @@
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
-    .online-title { font-size: 11px; color: #7ec8e3; text-transform: uppercase; margin-top: 4px; }
     .online-list { display: flex; flex-wrap: wrap; gap: 5px; }
     .online-pill {
       font-size: 11.5px;
@@ -437,7 +440,7 @@
 
     @media (max-width: 800px) {
       .chat-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); max-height: 96dvh; }
-      .sidebar { max-height: 170px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
+      .sidebar { max-height: 190px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
     }
     @media (max-width: 720px) {
       body { overflow: auto; }
@@ -494,21 +497,25 @@
           <small style="font-size:11px;color:#9ec8dc;">Tap for profile</small>
         </div>
       </div>
+
       <div class="room-box">
-        <input type="text" id="dmUsernameInput" placeholder="DM @username or room:name" />
-        <button class="small-btn" id="openRoomBtn">Go</button>
+        <input type="text" id="addFriendInput" placeholder="Add Friend @username" />
+        <button class="small-btn" id="addFriendBtn">+ Add</button>
       </div>
+
+      <div class="section-title">Friends & DMs (Auto-Synced)</div>
       <div class="room-list" id="roomList"></div>
-      <div class="online-title">Online (Tap to DM)</div>
+
+      <div class="section-title">Online (Tap to DM)</div>
       <div class="online-list" id="onlineList"></div>
     </aside>
 
     <section class="chat-main">
       <header class="chat-header">
-        <div class="peer-box" id="peerProfileBtn" title="View peer profile">
+        <div class="peer-box" id="peerProfileBtn" title="View friend profile">
           <div class="avatar" id="peerAvatar">?</div>
           <div style="min-width:0;">
-            <h1 id="roomTitle" style="font-size:16px;color:#00ffff;">Select DM</h1>
+            <h1 id="roomTitle" style="font-size:16px;color:#00ffff;">Select Friend</h1>
             <small id="peerMeta" style="color:#9ec8dc;display:flex;align-items:center;gap:6px;">
               <span class="dot" id="peerDot"></span>
               <span id="peerStatusText">No DM open</span>
@@ -532,7 +539,7 @@
 
       <form class="composer" id="msgForm">
         <input type="file" id="imageInput" class="hidden" accept="image/*" />
-        <input type="text" id="msgInput" placeholder="Write a private message..." autocomplete="off" />
+        <input type="text" id="msgInput" placeholder="Write a message to friend..." autocomplete="off" />
         <button type="button" class="icon-btn" id="attachBtn" title="Send compressed photo (Free)">Photo</button>
         <button type="button" class="icon-btn" id="voiceBtn" title="Record short voice note (Free)">Voice</button>
         <button type="submit" class="send-btn">Send</button>
@@ -589,7 +596,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc,
-      collection, addDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion
+      collection, addDoc, query, where, limit, onSnapshot, serverTimestamp, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getDatabase, ref, set, onValue, onDisconnect, serverTimestamp as rtdbServerTimestamp
@@ -641,16 +648,18 @@
     const peerStatusTextEl = document.getElementById("peerStatusText");
 
     let currentUser = null;
-    let currentRoom = null;
-    let savedRooms = [];
+    let currentRoom = null; // { id, label, peerUid, isPrivate, participants }
+    let friendsMap = {}; // uid -> { uid, username, avatarData, lastText, lastTime }
+    let allUserMessages = []; // live messages where currentUser is in participants
+    let pendingOptimistic = []; // temp messages before Firestore confirms
     let unreadCounts = {};
-    let unsubscribeMsgs = null;
+    let unsubscribeInbox = null;
     let unsubscribeStatus = null;
     let unsubscribeTyping = null;
     let typingTimer = null;
     let idleTimer = null;
     let soundEnabled = true;
-    let initialLoadDone = false;
+    let inboxReady = false;
     let mediaRecorder = null;
     let audioChunks = [];
     let audioCtx = null;
@@ -783,13 +792,14 @@
       });
     }
 
-    function roomStorageKey() {
-      return `kone_rooms_${currentUser?.uid || "guest"}`;
+    function friendsStorageKey() {
+      return `kone_friends_${currentUser?.uid || "guest"}`;
     }
-    function persistRooms() {
+    function persistFriends() {
       if (!currentUser) return;
-      try { localStorage.setItem(roomStorageKey(), JSON.stringify(savedRooms)); } catch {}
-      updateDoc(doc(db, "kone_users", currentUser.uid), { dmRooms: savedRooms }).catch(() => {});
+      const list = Object.values(friendsMap).map(({ uid, username, avatarData }) => ({ uid, username, avatarData }));
+      try { localStorage.setItem(friendsStorageKey(), JSON.stringify(list)); } catch {}
+      updateDoc(doc(db, "kone_users", currentUser.uid), { friends: list }).catch(() => {});
     }
 
     async function ensureUserProfileLoaded(uid, fallbackUsername = "user") {
@@ -804,82 +814,257 @@
           const uname = normalizeUsername(d.username, d.email || uid);
           const prof = { uid, username: uname, avatarData: d.avatarData || "", loaded: true };
           userProfilesByUid[uid] = prof;
+          if (friendsMap[uid]) {
+            friendsMap[uid].username = uname;
+            friendsMap[uid].avatarData = prof.avatarData;
+          }
           return prof;
         }
       } catch {}
       return base;
     }
 
-    function renderRooms() {
-      roomListEl.innerHTML = savedRooms.map((r) => {
-        const active = currentRoom && currentRoom.id === r.id;
-        const count = unreadCounts[r.id] || 0;
+    function getMsgMillis(m) {
+      if (m.createdAt?.toDate) return m.createdAt.toDate().getTime();
+      if (typeof m.localTs === "number") return m.localTs;
+      return 0;
+    }
+
+    function renderFriendsList() {
+      const items = Object.values(friendsMap).sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
+      if (!items.length) {
+        roomListEl.innerHTML = `<div style="font-size:12px;color:#7ec8e3;padding:6px;">No friends yet. Add @username or tap Online.</div>`;
+        return;
+      }
+      roomListEl.innerHTML = items.map((f) => {
+        const dmId = "dm_" + [currentUser.uid, f.uid].sort().join("_");
+        const active = currentRoom && currentRoom.id === dmId;
+        const count = unreadCounts[dmId] || 0;
+        const isOnline = Boolean(rtdbStatusMap[f.uid]?.online);
+        const prof = userProfilesByUid[f.uid] || f;
+        const av = prof.avatarData
+          ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />`
+          : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
         return `
-          <div class="room-item ${active ? "active" : ""}" data-id="${escapeHtml(r.id)}">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.label)}</span>
+          <div class="room-item ${active ? "active" : ""}" data-uid="${escapeHtml(f.uid)}">
+            <div class="room-left">
+              <div class="avatar sm">${av}</div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:5px;font-weight:700;">
+                  <span class="dot ${isOnline ? "online" : ""}"></span>
+                  <span>@${escapeHtml(prof.username)}</span>
+                </div>
+                <div class="room-preview">${escapeHtml(f.lastText || "Tap to chat")}</div>
+              </div>
+            </div>
             ${count ? `<span class="badge">${count}</span>` : ""}
           </div>
         `;
       }).join("");
-      roomListEl.querySelectorAll(".room-item").forEach((el) => {
-        const r = savedRooms.find((x) => x.id === el.dataset.id);
-        if (r) el.addEventListener("click", () => selectRoom(r));
+
+      roomListEl.querySelectorAll(".room-item[data-uid]").forEach((el) => {
+        el.addEventListener("click", () => openDMWithUid(el.dataset.uid));
       });
     }
 
     function updatePeerHeader() {
-      if (!currentRoom) {
+      if (!currentRoom?.peerUid) {
         renderAvatar(peerAvatarEl, "?", "");
         peerDotEl.className = "dot";
-        roomTitle.textContent = "Select DM";
-        peerStatusTextEl.textContent = "Pick an online user or enter DM @username";
+        roomTitle.textContent = "Select Friend";
+        peerStatusTextEl.textContent = "Pick a friend on the left or + Add @username";
         return;
       }
-      roomTitle.textContent = currentRoom.label;
-      if (currentRoom.peerUid) {
-        const prof = userProfilesByUid[currentRoom.peerUid] || { username: currentRoom.label.replace(/^@/, ""), avatarData: "" };
-        const st = rtdbStatusMap[currentRoom.peerUid];
-        const isOnline = Boolean(st?.online);
-        renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
-        peerDotEl.className = isOnline ? "dot online" : "dot";
-        peerStatusTextEl.textContent = isOnline ? `@${prof.username} • Online` : `@${prof.username} • ${formatLastSeen(st?.lastSeen)}`;
-      } else {
-        renderAvatar(peerAvatarEl, "#", "");
-        peerDotEl.className = "dot";
-        peerStatusTextEl.textContent = "Shared Room";
-      }
+      const prof = userProfilesByUid[currentRoom.peerUid] || friendsMap[currentRoom.peerUid] || { username: "user", avatarData: "" };
+      const st = rtdbStatusMap[currentRoom.peerUid];
+      const isOnline = Boolean(st?.online);
+      roomTitle.textContent = `@${prof.username}`;
+      renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
+      peerDotEl.className = isOnline ? "dot online" : "dot";
+      peerStatusTextEl.textContent = isOnline ? `@${prof.username} • Online` : `@${prof.username} • ${formatLastSeen(st?.lastSeen)}`;
     }
 
-    function selectRoom(roomObj) {
-      const normalized = {
-        ...roomObj,
-        isPrivate: roomObj.isPrivate !== false,
-        participants: Array.isArray(roomObj.participants) && roomObj.participants.length
-          ? roomObj.participants
-          : (currentUser && roomObj.peerUid ? [currentUser.uid, roomObj.peerUid] : [])
-      };
-      currentRoom = normalized;
-      unreadCounts[normalized.id] = 0;
-      if (!savedRooms.some((r) => r.id === normalized.id)) {
-        savedRooms.unshift(normalized);
-        persistRooms();
-      }
-      renderRooms();
-      updatePeerHeader();
-      startMessageListener();
-    }
-
-    async function openDMWithUid(otherUid, fallbackUsername = "user") {
+    function openDMWithUid(otherUid, fallbackUsername = "user", shouldPersist = true) {
       if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
-      const prof = await ensureUserProfileLoaded(otherUid, fallbackUsername);
+      const prof = userProfilesByUid[otherUid] || friendsMap[otherUid] || { uid: otherUid, username: normalizeUsername(fallbackUsername, otherUid), avatarData: "" };
       const dmId = "dm_" + [currentUser.uid, otherUid].sort().join("_");
-      selectRoom({
+      currentRoom = {
         id: dmId,
         label: `@${prof.username}`,
         peerUid: otherUid,
         isPrivate: true,
         participants: [currentUser.uid, otherUid]
+      };
+      if (!friendsMap[otherUid]) {
+        friendsMap[otherUid] = { uid: otherUid, username: prof.username, avatarData: prof.avatarData || "", lastText: "", lastTime: Date.now() };
+        if (shouldPersist) persistFriends();
+      }
+      unreadCounts[dmId] = 0;
+      renderFriendsList();
+      updatePeerHeader();
+      renderCurrentMessages();
+      ensureUserProfileLoaded(otherUid, prof.username).then(() => {
+        renderFriendsList();
+        updatePeerHeader();
       });
+    }
+
+    function renderCurrentMessages() {
+      if (!currentRoom || !currentUser) {
+        messagesEl.innerHTML = `<div class="empty-state">Select a friend from the left list or click <b>+ Add</b> to start chatting immediately.</div>`;
+        return;
+      }
+
+      const roomDocs = allUserMessages
+        .filter((m) => m.roomId === currentRoom.id)
+        .sort((a, b) => getMsgMillis(a) - getMsgMillis(b));
+
+      const optimisticForRoom = pendingOptimistic.filter((m) => m.roomId === currentRoom.id);
+      const merged = [...roomDocs, ...optimisticForRoom];
+
+      if (!merged.length) {
+        messagesEl.innerHTML = `<div class="empty-state">No messages yet with <b>@${escapeHtml(currentRoom.label.replace(/^@/, ""))}</b>. Say hi!</div>`;
+        return;
+      }
+
+      messagesEl.innerHTML = merged.map((m) => {
+        const mine = m.senderUid === currentUser.uid;
+        const time = m.createdAt?.toDate
+          ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : (m.localTs ? new Date(m.localTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
+        const readers = Array.isArray(m.readBy) ? m.readBy.filter((u) => u !== m.senderUid) : [];
+        const receipt = mine ? (m._pending ? "Sending..." : (readers.length ? `Seen (${readers.length})` : "Sent")) : "";
+        const prof = userProfilesByUid[m.senderUid] || {};
+        const senderLabel = normalizeUsername(prof.username || m.senderName, "user");
+        const avatarHtml = prof.avatarData
+          ? `<img src="${prof.avatarData}" alt="${escapeHtml(senderLabel)}" />`
+          : escapeHtml(senderLabel.charAt(0).toUpperCase());
+
+        let body = `<div>${escapeHtml(m.text || "")}${m.edited ? " <small style='color:#7ec8e3;'>(edited)</small>" : ""}</div>`;
+        if (m.mediaData && m.mediaType === "image") body += `<img src="${m.mediaData}" alt="image" />`;
+        else if (m.mediaData && m.mediaType === "audio") body += `<audio controls src="${m.mediaData}"></audio>`;
+
+        return `
+          <div class="msg-row ${mine ? "mine" : ""}">
+            <div class="avatar sm" data-uid="${escapeHtml(m.senderUid || "")}" style="cursor:pointer;">${avatarHtml}</div>
+            <div class="msg">
+              <div class="meta"><span>@${escapeHtml(senderLabel)}</span><span>${time}</span><span>${receipt}</span></div>
+              ${body}
+              ${mine && !m._pending ? `<div class="actions"><button data-edit="${m.id}">Edit</button><button data-del="${m.id}">Delete</button></div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      messagesEl.querySelectorAll(".avatar[data-uid]").forEach((av) => {
+        av.addEventListener("click", () => {
+          const uid = av.dataset.uid;
+          if (uid) openProfileModal(uid, uid === currentUser?.uid);
+        });
+      });
+
+      roomDocs.forEach((d) => {
+        const readBy = Array.isArray(d.readBy) ? d.readBy : [];
+        if (d.senderUid && d.senderUid !== currentUser.uid && !readBy.includes(currentUser.uid) && !markedReadIds.has(d.id)) {
+          markedReadIds.add(d.id);
+          updateDoc(doc(db, "kone_messages", d.id), { readBy: arrayUnion(currentUser.uid) }).catch(() => {
+            markedReadIds.delete(d.id);
+          });
+        }
+      });
+
+      messagesEl.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.edit;
+          const current = roomDocs.find((x) => x.id === id);
+          const nextText = prompt("Edit message:", current?.text || "");
+          if (nextText && nextText.trim()) {
+            await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true }).catch((err) => showDiag(err.message, true));
+          }
+        });
+      });
+      messagesEl.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (confirm("Delete this message?")) {
+            await deleteDoc(doc(db, "kone_messages", btn.dataset.del)).catch((err) => showDiag(err.message, true));
+          }
+        });
+      });
+    }
+
+    function startInboxListener() {
+      if (unsubscribeInbox) unsubscribeInbox();
+      if (!currentUser) return;
+      inboxReady = false;
+
+      // Single-field array-contains query: NO composite index required, auto-discovers all friends/DMs
+      const q = query(
+        collection(db, "kone_messages"),
+        where("participants", "array-contains", currentUser.uid),
+        limit(200)
+      );
+
+      unsubscribeInbox = onSnapshot(
+        q,
+        async (snap) => {
+          allUserMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          showDiag(`Inbox synced (${allUserMessages.length} msgs)`, false);
+
+          const peerUidsToLoad = new Set();
+          for (const m of allUserMessages) {
+            const participants = Array.isArray(m.participants) ? m.participants : [];
+            const otherUid = participants.find((u) => u && u !== currentUser.uid) || (m.senderUid !== currentUser.uid ? m.senderUid : null);
+            const ms = getMsgMillis(m);
+            const preview = m.mediaType === "image" ? "[Photo]" : (m.mediaType === "audio" ? "[Voice]" : (m.text || ""));
+
+            if (otherUid) {
+              if (!friendsMap[otherUid]) {
+                friendsMap[otherUid] = {
+                  uid: otherUid,
+                  username: normalizeUsername(m.senderUid === otherUid ? m.senderName : otherUid, otherUid),
+                  avatarData: "",
+                  lastText: preview,
+                  lastTime: ms
+                };
+                peerUidsToLoad.add(otherUid);
+              } else if (ms >= (friendsMap[otherUid].lastTime || 0)) {
+                friendsMap[otherUid].lastText = preview;
+                friendsMap[otherUid].lastTime = ms;
+              }
+            }
+          }
+
+          if (peerUidsToLoad.size) {
+            await Promise.all([...peerUidsToLoad].map((uid) => ensureUserProfileLoaded(uid, friendsMap[uid]?.username)));
+          }
+
+          if (inboxReady && snap.docChanges().some((c) => c.type === "added")) {
+            const addedChanges = snap.docChanges().filter((c) => c.type === "added");
+            for (const ch of addedChanges) {
+              const d = ch.doc.data();
+              if (d.senderUid && d.senderUid !== currentUser.uid) {
+                playBeep("receive");
+                if (!currentRoom || currentRoom.id !== d.roomId || document.hidden) {
+                  unreadCounts[d.roomId] = (unreadCounts[d.roomId] || 0) + 1;
+                }
+              }
+            }
+          }
+          inboxReady = true;
+
+          // Auto-open first friend if none selected yet
+          if (!currentRoom) {
+            const firstFriend = Object.values(friendsMap).sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0))[0];
+            if (firstFriend) openDMWithUid(firstFriend.uid, firstFriend.username, false);
+          }
+
+          renderFriendsList();
+          updatePeerHeader();
+          renderCurrentMessages();
+        },
+        (err) => showDiag(`Inbox Listener Error: ${err.message}`, true)
+      );
     }
 
     function resetIdleTimer() {
@@ -896,8 +1081,8 @@
       clearTimeout(idleTimer);
       chatShell.classList.add("hidden");
       authWrapper.classList.remove("hidden");
-      [unsubscribeMsgs, unsubscribeStatus, unsubscribeTyping].forEach((u) => u && u());
-      unsubscribeMsgs = unsubscribeStatus = unsubscribeTyping = null;
+      [unsubscribeInbox, unsubscribeStatus, unsubscribeTyping].forEach((u) => u && u());
+      unsubscribeInbox = unsubscribeStatus = unsubscribeTyping = null;
     }
 
     async function showChat(userObj) {
@@ -907,6 +1092,12 @@
         avatarData: userObj.avatarData || ""
       };
       currentUser = safeUser;
+      currentRoom = null;
+      friendsMap = {};
+      allUserMessages = [];
+      pendingOptimistic = [];
+      unreadCounts = {};
+
       let docData = {};
       try {
         const snap = await getDoc(doc(db, "kone_users", safeUser.uid));
@@ -916,136 +1107,34 @@
       if (docData.avatarData) currentUser.avatarData = docData.avatarData;
       userProfilesByUid[currentUser.uid] = { ...currentUser, loaded: true };
 
-      let localRooms = [];
-      try { localRooms = JSON.parse(localStorage.getItem(roomStorageKey()) || "[]"); } catch {}
-      const cloudRooms = Array.isArray(docData.dmRooms) ? docData.dmRooms : [];
-      const merged = [...cloudRooms, ...localRooms].filter((r) => r && r.id && r.id !== "chat");
-      const uniqueMap = new Map();
-      for (const r of merged) uniqueMap.set(r.id, r);
-      savedRooms = [...uniqueMap.values()];
+      // Load saved friends from cloud + localStorage
+      let localFriends = [];
+      try { localFriends = JSON.parse(localStorage.getItem(friendsStorageKey()) || "[]"); } catch {}
+      const cloudFriends = Array.isArray(docData.friends) ? docData.friends : [];
+      for (const f of [...cloudFriends, ...localFriends]) {
+        if (f && f.uid && f.uid !== currentUser.uid) {
+          friendsMap[f.uid] = {
+            uid: f.uid,
+            username: normalizeUsername(f.username, f.uid),
+            avatarData: f.avatarData || "",
+            lastText: "",
+            lastTime: 0
+          };
+          userProfilesByUid[f.uid] = { ...friendsMap[f.uid], loaded: false };
+        }
+      }
 
       myProfileNameEl.textContent = `@${currentUser.username}`;
       renderAvatar(myAvatarEl, currentUser.username, currentUser.avatarData);
       authWrapper.classList.add("hidden");
       chatShell.classList.remove("hidden");
-      renderRooms();
+      renderFriendsList();
       updatePeerHeader();
-      messagesEl.innerHTML = `<div class="empty-state">Private DM mode enabled.<br/>Online ထဲက တစ်ယောက်ကို နှိပ်ပါ သို့မဟုတ် <b>DM @username</b> ရိုက်ပြီး <b>Go</b> နှိပ်ပါ။</div>`;
+      renderCurrentMessages();
+
+      startInboxListener();
       startPresenceAndTyping(currentUser);
       resetIdleTimer();
-    }
-
-    function startMessageListener() {
-      if (unsubscribeMsgs) unsubscribeMsgs();
-      if (!currentRoom || !currentUser) return;
-      initialLoadDone = false;
-
-      const q = query(
-        collection(db, "kone_messages"),
-        where("roomId", "==", currentRoom.id),
-        orderBy("createdAt", "desc"),
-        limit(50)
-      );
-
-      unsubscribeMsgs = onSnapshot(
-        q,
-        async (snap) => {
-          let docs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
-          if (currentRoom.isPrivate) {
-            docs = docs.filter((m) =>
-              !Array.isArray(m.participants) || !m.participants.length || m.participants.includes(currentUser.uid)
-            );
-          }
-          showDiag(`${currentRoom.label} synced (${docs.length} msgs)`, false);
-
-          const uniqueSenders = [...new Set(docs.map((d) => d.senderUid).filter(Boolean))];
-          await Promise.all(uniqueSenders.map((uid) => {
-            const sample = docs.find((x) => x.senderUid === uid);
-            return ensureUserProfileLoaded(uid, sample?.senderName || "user");
-          }));
-          updatePeerHeader();
-
-          if (initialLoadDone && snap.docChanges().some((c) => c.type === "added")) {
-            const added = snap.docChanges().find((c) => c.type === "added")?.doc.data();
-            if (added && added.senderUid !== currentUser?.uid) {
-              playBeep("receive");
-              if (document.hidden) unreadCounts[currentRoom.id] = (unreadCounts[currentRoom.id] || 0) + 1;
-              renderRooms();
-            }
-          }
-          initialLoadDone = true;
-
-          if (!docs.length) {
-            messagesEl.innerHTML = `<div class="empty-state">No messages yet in <b>${escapeHtml(currentRoom.label)}</b>.</div>`;
-            return;
-          }
-
-          messagesEl.innerHTML = docs.map((m) => {
-            const mine = currentUser && m.senderUid === currentUser.uid;
-            const time = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-            const readers = Array.isArray(m.readBy) ? m.readBy.filter((u) => u !== m.senderUid) : [];
-            const receipt = mine ? (readers.length ? `Seen (${readers.length})` : "Sent") : "";
-            const prof = userProfilesByUid[m.senderUid] || {};
-            const senderLabel = normalizeUsername(prof.username || m.senderName, "user");
-            const avatarHtml = prof.avatarData
-              ? `<img src="${prof.avatarData}" alt="${escapeHtml(senderLabel)}" />`
-              : escapeHtml(senderLabel.charAt(0).toUpperCase());
-
-            let body = `<div>${escapeHtml(m.text || "")}${m.edited ? " <small style='color:#7ec8e3;'>(edited)</small>" : ""}</div>`;
-            if (m.mediaData && m.mediaType === "image") body += `<img src="${m.mediaData}" alt="image" />`;
-            else if (m.mediaData && m.mediaType === "audio") body += `<audio controls src="${m.mediaData}"></audio>`;
-
-            return `
-              <div class="msg-row ${mine ? "mine" : ""}">
-                <div class="avatar sm" data-uid="${escapeHtml(m.senderUid || "")}" style="cursor:pointer;">${avatarHtml}</div>
-                <div class="msg">
-                  <div class="meta"><span>@${escapeHtml(senderLabel)}</span><span>${time}</span><span>${receipt}</span></div>
-                  ${body}
-                  ${mine ? `<div class="actions"><button data-edit="${m.id}">Edit</button><button data-del="${m.id}">Delete</button></div>` : ""}
-                </div>
-              </div>
-            `;
-          }).join("");
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-
-          messagesEl.querySelectorAll(".avatar[data-uid]").forEach((av) => {
-            av.addEventListener("click", () => {
-              const uid = av.dataset.uid;
-              if (uid) openProfileModal(uid, uid === currentUser?.uid);
-            });
-          });
-
-          docs.forEach((d) => {
-            const readBy = Array.isArray(d.readBy) ? d.readBy : [];
-            if (currentUser && d.senderUid && d.senderUid !== currentUser.uid && !readBy.includes(currentUser.uid) && !markedReadIds.has(d.id)) {
-              markedReadIds.add(d.id);
-              updateDoc(doc(db, "kone_messages", d.id), { readBy: arrayUnion(currentUser.uid) }).catch((err) => {
-                markedReadIds.delete(d.id);
-                showDiag(`Read receipt error: ${err.message}`, true);
-              });
-            }
-          });
-
-          messagesEl.querySelectorAll("[data-edit]").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const id = btn.dataset.edit;
-              const current = docs.find((x) => x.id === id);
-              const nextText = prompt("Edit message:", current?.text || "");
-              if (nextText && nextText.trim()) {
-                await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true }).catch((err) => showDiag(err.message, true));
-              }
-            });
-          });
-          messagesEl.querySelectorAll("[data-del]").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              if (confirm("Delete this message?")) {
-                await deleteDoc(doc(db, "kone_messages", btn.dataset.del)).catch((err) => showDiag(err.message, true));
-              }
-            });
-          });
-        },
-        (err) => showDiag(`Firestore Listener Error: ${err.message}`, true)
-      );
     }
 
     function startPresenceAndTyping(userObj) {
@@ -1069,6 +1158,7 @@
         onlineListEl.querySelectorAll(".online-pill[data-uid]").forEach((pill) => {
           pill.addEventListener("click", () => openDMWithUid(pill.dataset.uid, rtdbStatusMap[pill.dataset.uid]?.username));
         });
+        renderFriendsList();
         updatePeerHeader();
       });
 
@@ -1088,7 +1178,7 @@
       const prof = await ensureUserProfileLoaded(uid, isSelf ? currentUser?.username : "user");
       const st = rtdbStatusMap[uid];
       const isOnline = Boolean(st?.online);
-      document.getElementById("profileModalTitle").textContent = isSelf ? "My Profile" : "User Profile";
+      document.getElementById("profileModalTitle").textContent = isSelf ? "My Profile" : "Friend Profile";
       renderAvatar(document.getElementById("profileModalAvatar"), prof?.username, prof?.avatarData);
       document.getElementById("profileModalHandle").textContent = `@${prof?.username || "user"}`;
       document.getElementById("profileModalStatus").textContent = isOnline ? "Online now" : formatLastSeen(st?.lastSeen);
@@ -1128,6 +1218,33 @@
       avatarFileInput.value = "";
     });
 
+    // Add new friend once -> appears in list & opens DM immediately
+    document.getElementById("addFriendBtn").addEventListener("click", async () => {
+      const inputEl = document.getElementById("addFriendInput");
+      const uname = normalizeUsername(inputEl.value, "");
+      if (!uname || !currentUser) return;
+      try {
+        const unameSnap = await getDoc(doc(db, "kone_usernames", uname));
+        if (!unameSnap.exists()) { showDiag(`@${uname} not found.`, true); return; }
+        const otherUid = unameSnap.data().uid;
+        if (otherUid === currentUser.uid) { showDiag("That is your own account.", true); return; }
+        await ensureUserProfileLoaded(otherUid, uname);
+        friendsMap[otherUid] = {
+          uid: otherUid,
+          username: uname,
+          avatarData: userProfilesByUid[otherUid]?.avatarData || "",
+          lastText: friendsMap[otherUid]?.lastText || "",
+          lastTime: friendsMap[otherUid]?.lastTime || Date.now()
+        };
+        persistFriends();
+        inputEl.value = "";
+        openDMWithUid(otherUid, uname);
+        showDiag(`Added @${uname} to friends.`, false);
+      } catch (err) {
+        showDiag(`Add friend error: ${err.message}`, true);
+      }
+    });
+
     async function setTyping(isTyping) {
       if (!currentUser || !currentRoom) return;
       await set(ref(rtdb, `typing/${currentUser.uid}`), {
@@ -1139,25 +1256,6 @@
       setTyping(true);
       clearTimeout(typingTimer);
       typingTimer = setTimeout(() => setTyping(false), 1200);
-    });
-
-    document.getElementById("openRoomBtn").addEventListener("click", async () => {
-      const rawInput = document.getElementById("dmUsernameInput").value.trim().toLowerCase();
-      if (!rawInput || !currentUser) return;
-      try {
-        if (rawInput.startsWith("room:")) {
-          const roomName = rawInput.slice(5).replace(/[^a-z0-9_-]/g, "");
-          if (!roomName) return;
-          selectRoom({ id: `room_${roomName}`, label: `#${roomName}`, peerUid: null, isPrivate: false, participants: [] });
-          return;
-        }
-        const uname = rawInput.replace(/^@/, "");
-        const unameSnap = await getDoc(doc(db, "kone_usernames", uname));
-        if (!unameSnap.exists()) { showDiag(`@${uname} not found.`, true); return; }
-        await openDMWithUid(unameSnap.data().uid, uname);
-      } catch (err) {
-        showDiag(`Room error: ${err.message}`, true);
-      }
     });
 
     document.getElementById("toRegister").addEventListener("click", () => { authWrapper.classList.add("active"); overlayText.innerHTML = "WELCOME!"; });
@@ -1229,32 +1327,54 @@
           await signOut(auth); setStatus(`@${username} is already taken.`); return;
         }
         await setDoc(unameRef, { uid: cred.user.uid }, { merge: true });
-        await setDoc(doc(db, "kone_users", cred.user.uid), { username, email, pinHash, avatarData: "", dmRooms: [], createdAt: Date.now() });
+        await setDoc(doc(db, "kone_users", cred.user.uid), { username, email, pinHash, avatarData: "", friends: [], createdAt: Date.now() });
         saveSession({ uid: cred.user.uid, username }, remember);
         showChat({ uid: cred.user.uid, username, email, avatarData: "" });
       } catch (err) { setStatus(`Register error: ${err.message}`); }
     });
 
     async function sendMessagePayload(payload) {
-      if (!currentUser || !currentRoom) {
-        showDiag("Select a DM or room first.", true);
+      if (!currentUser || !currentRoom?.peerUid) {
+        showDiag("Select a friend first.", true);
         return;
       }
-      const participants = currentRoom.isPrivate
-        ? [...new Set([currentUser.uid, ...(currentRoom.participants || []), currentRoom.peerUid].filter(Boolean))]
-        : [];
-      await addDoc(collection(db, "kone_messages"), {
+      const participants = [currentUser.uid, currentRoom.peerUid];
+      const tempId = "opt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      const optDoc = {
+        id: tempId,
         roomId: currentRoom.id,
-        isPrivate: Boolean(currentRoom.isPrivate),
+        isPrivate: true,
         participants,
         senderUid: currentUser.uid,
         senderName: currentUser.username,
         readBy: [currentUser.uid],
-        createdAt: serverTimestamp(),
+        localTs: Date.now(),
+        _pending: true,
         ...payload
-      });
-      showDiag("Sent.", false);
-      playBeep("send");
+      };
+      pendingOptimistic.push(optDoc);
+      renderCurrentMessages();
+
+      try {
+        await addDoc(collection(db, "kone_messages"), {
+          roomId: currentRoom.id,
+          isPrivate: true,
+          participants,
+          senderUid: currentUser.uid,
+          senderName: currentUser.username,
+          readBy: [currentUser.uid],
+          createdAt: serverTimestamp(),
+          ...payload
+        });
+        pendingOptimistic = pendingOptimistic.filter((x) => x.id !== tempId);
+        renderCurrentMessages();
+        showDiag("Sent.", false);
+        playBeep("send");
+      } catch (err) {
+        pendingOptimistic = pendingOptimistic.filter((x) => x.id !== tempId);
+        renderCurrentMessages();
+        showDiag(`Send Error: ${err.message}`, true);
+      }
     }
 
     msgForm.addEventListener("submit", async (e) => {
@@ -1264,8 +1384,7 @@
       msgInput.value = "";
       clearTimeout(typingTimer);
       await setTyping(false);
-      try { await sendMessagePayload({ text }); }
-      catch (err) { showDiag(`Send Error: ${err.message}`, true); }
+      await sendMessagePayload({ text });
     });
 
     document.getElementById("attachBtn").addEventListener("click", () => imageInput.click());
