@@ -184,12 +184,7 @@
       flex-shrink: 0;
     }
 
-    .toolbar {
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .toolbar { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
     .search-input, .add-row input {
       width: 100%;
       padding: 9px 12px;
@@ -211,65 +206,20 @@
       scrollbar-width: none;
     }
     .stories-strip::-webkit-scrollbar { display: none; }
-    .story-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      flex-shrink: 0;
-      width: 62px;
-    }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; width: 62px; }
     .story-avatar-wrap { position: relative; }
-    .story-name {
-      font-size: 11px;
-      color: #b8dce9;
-      max-width: 62px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .story-name { font-size: 11px; color: #b8dce9; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .friends-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 6px 8px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .friend-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 10px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
+    .friends-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 8px 14px; display: flex; flex-direction: column; gap: 2px; }
+    .friend-row { display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 12px; cursor: pointer; }
     .friend-row:hover { background: #0f192d; }
     .friend-meta { flex: 1; min-width: 0; }
     .friend-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .friend-name { font-size: 14.5px; font-weight: 700; color: #f0f9ff; }
     .friend-time { font-size: 11px; color: #7ca8bd; flex-shrink: 0; }
     .friend-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
-    .friend-preview {
-      font-size: 12.5px;
-      color: #8fb8ca;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .badge {
-      background: #00ffff;
-      color: #041018;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
+    .friend-preview { font-size: 12.5px; color: #8fb8ca; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { background: #00ffff; color: #041018; font-weight: 800; font-size: 11px; padding: 1px 7px; border-radius: 999px; flex-shrink: 0; }
 
     /* -------- SCREEN 2: FULL-SCREEN CHAT THREAD -------- */
     .chat-header {
@@ -277,38 +227,43 @@
       border-bottom: 1px solid rgba(0,255,255,0.2);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: #080d17;
     }
     .back-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid rgba(0,255,255,0.35);
       background: #0d1626;
       color: #00ffff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
-    .peer-box { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #64748b;
-      display: inline-block;
-      border: 2px solid #090d16;
+    .peer-box { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; cursor: pointer; }
+    .call-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .call-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,255,255,0.45);
+      background: #0d2334;
+      color: #00ffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; display: inline-block; border: 2px solid #090d16; }
     .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .avatar-dot { position: absolute; right: 0; bottom: 0; }
 
     .avatar {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 1.5px solid #00ffff;
       background: #0d2633;
@@ -316,7 +271,7 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       overflow: hidden;
       flex-shrink: 0;
       position: relative;
@@ -338,49 +293,14 @@
       align-items: center;
       gap: 8px;
     }
-    .diag-banner.ok {
-      border-color: rgba(0, 255, 255, 0.35);
-      background: rgba(0, 56, 75, 0.35);
-      color: #b8f5ff;
-    }
-    .diag-banner button {
-      background: none;
-      border: 1px solid currentColor;
-      color: inherit;
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: 11px;
-      cursor: pointer;
-    }
+    .diag-banner.ok { border-color: rgba(0, 255, 255, 0.35); background: rgba(0, 56, 75, 0.35); color: #b8f5ff; }
+    .diag-banner button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
 
-    .messages {
-      flex: 1;
-      min-height: 0;
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      color: #8ab8cc;
-      font-size: 13.5px;
-      max-width: 300px;
-      line-height: 1.5;
-    }
+    .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .empty-state { margin: auto; text-align: center; color: #8ab8cc; font-size: 13.5px; max-width: 300px; line-height: 1.5; }
     .msg-row { display: flex; align-items: flex-end; gap: 8px; }
     .msg-row.mine { flex-direction: row-reverse; }
-    .msg {
-      max-width: 78%;
-      padding: 9px 12px;
-      border-radius: 14px;
-      background: #10192b;
-      border: 1px solid rgba(0,255,255,0.2);
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
+    .msg { max-width: 78%; padding: 9px 12px; border-radius: 14px; background: #10192b; border: 1px solid rgba(0,255,255,0.2); font-size: 14px; overflow-wrap: anywhere; }
     .msg-row.mine .msg { background: #00384b; border-color: #00ffff; }
     .msg .meta { font-size: 10.5px; color: #8ad6ee; margin-bottom: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
     .msg .actions { margin-top: 6px; display: flex; gap: 8px; font-size: 11px; }
@@ -389,56 +309,65 @@
     .msg audio { max-width: 100%; width: 225px; height: 38px; margin-top: 6px; display: block; }
 
     .typing-bar { padding: 0 14px 4px; font-size: 11.5px; color: #00ffff; min-height: 18px; }
-    .composer {
-      display: flex;
-      gap: 7px;
-      padding: 9px 12px;
-      border-top: 1px solid rgba(0,255,255,0.2);
-      align-items: center;
-      background: #080d17;
-    }
-    .composer input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      padding: 9px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(0,255,255,0.35);
-      background: #06090f;
-      color: #fff;
-      outline: none;
-    }
-    .icon-btn {
-      padding: 8px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(0,255,255,0.4);
-      background: #0f1829;
-      color: #00ffff;
-      cursor: pointer;
-      font-size: 11.5px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
+    .composer { display: flex; gap: 7px; padding: 9px 12px; border-top: 1px solid rgba(0,255,255,0.2); align-items: center; background: #080d17; }
+    .composer input[type="text"] { flex: 1; min-width: 0; padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(0,255,255,0.35); background: #06090f; color: #fff; outline: none; }
+    .icon-btn { padding: 8px 10px; border-radius: 999px; border: 1px solid rgba(0,255,255,0.4); background: #0f1829; color: #00ffff; cursor: pointer; font-size: 11.5px; font-weight: 700; flex-shrink: 0; }
     .icon-btn.recording { background: #991b1b; color: #fff; border-color: #f87171; }
-    .send-btn {
-      padding: 9px 15px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #00b4ff, #00ffff);
-      color: #041018;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .send-btn { padding: 9px 15px; border: none; border-radius: 999px; background: linear-gradient(90deg, #00b4ff, #00ffff); color: #041018; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
-    /* ================= MODALS ================= */
-    .modal {
+    /* ================= CALL OVERLAY ================= */
+    .call-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(3,7,13,0.85);
-      display: none;
-      place-items: center;
-      z-index: 90;
+      background: #040811;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
     }
+    .call-top { text-align: center; z-index: 2; }
+    .call-peer { font-size: 22px; font-weight: 800; color: #00ffff; }
+    .call-state { font-size: 13px; color: #a7d8ea; margin-top: 4px; }
+    .call-stage {
+      position: relative;
+      flex: 1;
+      margin: 16px 0;
+      border-radius: 16px;
+      border: 1.5px solid rgba(0,255,255,0.35);
+      background: #081120;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
+    #localVideo {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 116px;
+      height: 160px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #00ffff;
+      background: #040914;
+    }
+    .call-controls { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .call-ctl-btn {
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,255,255,0.45);
+      background: #0d1c30;
+      color: #e6f7ff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .call-ctl-btn.active { background: #00ffff; color: #041018; }
+    .call-ctl-btn.hangup { background: #dc2626; border-color: #fca5a5; color: #fff; }
+    .call-ctl-btn.accept { background: #16a34a; border-color: #86efac; color: #fff; }
+
+    /* ================= MODALS ================= */
+    .modal { position: fixed; inset: 0; background: rgba(3,7,13,0.85); display: none; place-items: center; z-index: 90; }
     .modal.show { display: grid; }
     .modal-card {
       width: min(92vw, 370px);
@@ -453,14 +382,7 @@
       text-align: center;
     }
     .modal-card h3 { color: #00ffff; }
-    .modal-card input {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(0,255,255,0.35);
-      background: #06090f;
-      color: #fff;
-      outline: none;
-    }
+    .modal-card input { padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(0,255,255,0.35); background: #06090f; color: #fff; outline: none; }
 
     @media (max-width: 720px) {
       body { padding: 0; }
@@ -546,9 +468,13 @@
         <div class="peer-box" id="peerProfileBtn">
           <div class="avatar" id="peerAvatar">?</div>
           <div style="min-width:0;">
-            <div id="roomTitle" style="font-size:15.5px;font-weight:800;color:#00ffff;">@friend</div>
-            <small id="peerStatusText" style="font-size:11.5px;color:#9ec8dc;">Offline</small>
+            <div id="roomTitle" style="font-size:15px;font-weight:800;color:#00ffff;">@friend</div>
+            <small id="peerStatusText" style="font-size:11px;color:#9ec8dc;">Offline</small>
           </div>
+        </div>
+        <div class="call-actions">
+          <button type="button" class="call-btn" id="audioCallBtn">Call</button>
+          <button type="button" class="call-btn" id="videoCallBtn">Video</button>
         </div>
       </header>
 
@@ -568,6 +494,37 @@
         <button type="submit" class="send-btn">Send</button>
       </form>
     </section>
+  </div>
+
+  <!-- ACTIVE CALL OVERLAY -->
+  <div class="call-overlay hidden" id="callOverlay">
+    <div class="call-top">
+      <div class="call-peer" id="callPeerLabel">@friend</div>
+      <div class="call-state" id="callStateText">Calling...</div>
+    </div>
+    <div class="call-stage">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+      <div id="audioCallAvatar" class="avatar lg">A</div>
+    </div>
+    <div class="call-controls">
+      <button type="button" class="call-ctl-btn" id="toggleMuteBtn">Mute</button>
+      <button type="button" class="call-ctl-btn" id="toggleCamBtn">Cam</button>
+      <button type="button" class="call-ctl-btn hangup" id="hangupCallBtn">End</button>
+    </div>
+  </div>
+
+  <!-- INCOMING CALL MODAL -->
+  <div class="modal" id="incomingCallModal">
+    <div class="modal-card">
+      <h3 id="incomingCallTitle">Incoming Call</h3>
+      <div class="avatar lg" id="incomingAvatar">?</div>
+      <div id="incomingPeerHandle" style="font-size:15px;font-weight:700;">@friend</div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="button" class="call-ctl-btn accept" style="flex:1;" id="acceptCallBtn">Accept</button>
+        <button type="button" class="call-ctl-btn hangup" style="flex:1;" id="declineCallBtn">Decline</button>
+      </div>
+    </div>
   </div>
 
   <!-- PROFILE MODAL -->
@@ -622,7 +579,7 @@
       collection, addDoc, query, where, limit, onSnapshot, serverTimestamp, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
-      getDatabase, ref, set, onValue, onDisconnect, serverTimestamp as rtdbServerTimestamp
+      getDatabase, ref, set, push, remove, onValue, onChildAdded, onDisconnect, serverTimestamp as rtdbServerTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
@@ -667,6 +624,16 @@
     const diagBanner = document.getElementById("diagBanner");
     const diagText = document.getElementById("diagText");
 
+    const callOverlay = document.getElementById("callOverlay");
+    const callPeerLabel = document.getElementById("callPeerLabel");
+    const callStateText = document.getElementById("callStateText");
+    const remoteVideo = document.getElementById("remoteVideo");
+    const localVideo = document.getElementById("localVideo");
+    const audioCallAvatar = document.getElementById("audioCallAvatar");
+    const incomingCallModal = document.getElementById("incomingCallModal");
+    const toggleMuteBtn = document.getElementById("toggleMuteBtn");
+    const toggleCamBtn = document.getElementById("toggleCamBtn");
+
     const myAvatarEl = document.getElementById("myAvatar");
     const myProfileNameEl = document.getElementById("myProfileName");
     const peerAvatarEl = document.getElementById("peerAvatar");
@@ -681,6 +648,8 @@
     let unsubscribeInbox = null;
     let unsubscribeStatus = null;
     let unsubscribeTyping = null;
+    let unsubscribeCallRoom = null;
+    let unsubscribeCallIce = null;
     let typingTimer = null;
     let idleTimer = null;
     let soundEnabled = true;
@@ -694,6 +663,22 @@
     let userProfilesByUid = {};
     let modalTargetUid = null;
     const markedReadIds = new Set();
+
+    // WebRTC Call State
+    let pc = null;
+    let localStream = null;
+    let activeCall = null; // { callId, peerUid, peerUsername, type: 'audio'|'video', isCaller }
+    let pendingIncomingCall = null;
+    let isMuted = false;
+    let isCamOff = false;
+    let ringTimer = null;
+
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
 
     const IDLE_MS = 3 * 60 * 1000;
     const MAX_PIN_ATTEMPTS = 5;
@@ -793,6 +778,15 @@
       }
     }
 
+    function startRingtone() {
+      stopRingtone();
+      playBeep("receive");
+      ringTimer = setInterval(() => playBeep("receive"), 1800);
+    }
+    function stopRingtone() {
+      if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    }
+
     function saveSession(userObj, remember) {
       sessionStorage.removeItem("kone_user");
       localStorage.removeItem("kone_user");
@@ -850,9 +844,7 @@
       });
     }
 
-    function friendsStorageKey() {
-      return `kone_friends_${currentUser?.uid || "guest"}`;
-    }
+    function friendsStorageKey() { return `kone_friends_${currentUser?.uid || "guest"}`; }
     function persistFriends() {
       if (!currentUser) return;
       const list = Object.values(friendsMap).map(({ uid, username, avatarData }) => ({ uid, username, avatarData }));
@@ -872,10 +864,7 @@
           const uname = normalizeUsername(d.username, d.email || uid);
           const prof = { uid, username: uname, avatarData: d.avatarData || "", loaded: true };
           userProfilesByUid[uid] = prof;
-          if (friendsMap[uid]) {
-            friendsMap[uid].username = uname;
-            friendsMap[uid].avatarData = prof.avatarData;
-          }
+          if (friendsMap[uid]) { friendsMap[uid].username = uname; friendsMap[uid].avatarData = prof.avatarData; }
           return prof;
         }
       } catch {}
@@ -897,18 +886,8 @@
       }
       onlineStripEl.innerHTML = entries.map(([uid, u]) => {
         const prof = userProfilesByUid[uid] || friendsMap[uid] || { username: u.username || "user", avatarData: "" };
-        const av = prof.avatarData
-          ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />`
-          : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
-        return `
-          <div class="story-item" data-uid="${escapeHtml(uid)}">
-            <div class="story-avatar-wrap">
-              <div class="avatar">${av}</div>
-              <span class="dot online avatar-dot"></span>
-            </div>
-            <div class="story-name">${escapeHtml(prof.username)}</div>
-          </div>
-        `;
+        const av = prof.avatarData ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />` : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
+        return `<div class="story-item" data-uid="${escapeHtml(uid)}"><div class="story-avatar-wrap"><div class="avatar">${av}</div><span class="dot online avatar-dot"></span></div><div class="story-name">${escapeHtml(prof.username)}</div></div>`;
       }).join("");
       onlineStripEl.querySelectorAll(".story-item[data-uid]").forEach((el) => {
         el.addEventListener("click", () => openDMWithUid(el.dataset.uid, rtdbStatusMap[el.dataset.uid]?.username));
@@ -921,43 +900,26 @@
       const items = Object.values(friendsMap)
         .filter((f) => !q || f.username.toLowerCase().includes(q) || (f.lastText || "").toLowerCase().includes(q))
         .sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
-
       if (!items.length) {
         friendsListEl.innerHTML = `<div class="empty-state">No friends yet. Add a friend's <b>@username</b> above.</div>`;
         return;
       }
-
       friendsListEl.innerHTML = items.map((f) => {
         const dmId = "dm_" + [currentUser.uid, f.uid].sort().join("_");
         const count = unreadCounts[dmId] || 0;
         const isOnline = Boolean(rtdbStatusMap[f.uid]?.online);
         const prof = userProfilesByUid[f.uid] || f;
-        const av = prof.avatarData
-          ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />`
-          : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
+        const av = prof.avatarData ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />` : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
         return `
           <div class="friend-row" data-uid="${escapeHtml(f.uid)}">
-            <div style="position:relative;flex-shrink:0;">
-              <div class="avatar">${av}</div>
-              ${isOnline ? `<span class="dot online avatar-dot"></span>` : ""}
-            </div>
+            <div style="position:relative;flex-shrink:0;"><div class="avatar">${av}</div>${isOnline ? `<span class="dot online avatar-dot"></span>` : ""}</div>
             <div class="friend-meta">
-              <div class="friend-top">
-                <span class="friend-name">@${escapeHtml(prof.username)}</span>
-                <span class="friend-time">${escapeHtml(formatShortTime(f.lastTime))}</span>
-              </div>
-              <div class="friend-bottom">
-                <span class="friend-preview">${escapeHtml(f.lastText || "Tap to start chat")}</span>
-                ${count ? `<span class="badge">${count}</span>` : ""}
-              </div>
+              <div class="friend-top"><span class="friend-name">@${escapeHtml(prof.username)}</span><span class="friend-time">${escapeHtml(formatShortTime(f.lastTime))}</span></div>
+              <div class="friend-bottom"><span class="friend-preview">${escapeHtml(f.lastText || "Tap to start chat")}</span>${count ? `<span class="badge">${count}</span>` : ""}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
-
-      friendsListEl.querySelectorAll(".friend-row[data-uid]").forEach((row) => {
-        row.addEventListener("click", () => openDMWithUid(row.dataset.uid));
-      });
+      friendsListEl.querySelectorAll(".friend-row[data-uid]").forEach((row) => row.addEventListener("click", () => openDMWithUid(row.dataset.uid)));
     }
 
     searchInputEl.addEventListener("input", renderFriendsList);
@@ -966,72 +928,51 @@
       if (!currentRoom?.peerUid) return;
       const prof = userProfilesByUid[currentRoom.peerUid] || friendsMap[currentRoom.peerUid] || { username: "user", avatarData: "" };
       const st = rtdbStatusMap[currentRoom.peerUid];
-      const isOnline = Boolean(st?.online);
       roomTitle.textContent = `@${prof.username}`;
       renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
-      peerStatusTextEl.textContent = isOnline ? "Online" : formatLastSeen(st?.lastSeen);
+      peerStatusTextEl.textContent = st?.online ? "Online" : formatLastSeen(st?.lastSeen);
     }
 
     function openDMWithUid(otherUid, fallbackUsername = "user", shouldPersist = true) {
       if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
       const prof = userProfilesByUid[otherUid] || friendsMap[otherUid] || { uid: otherUid, username: normalizeUsername(fallbackUsername, otherUid), avatarData: "" };
       const dmId = "dm_" + [currentUser.uid, otherUid].sort().join("_");
-      currentRoom = {
-        id: dmId,
-        label: `@${prof.username}`,
-        peerUid: otherUid,
-        isPrivate: true,
-        participants: [currentUser.uid, otherUid]
-      };
+      currentRoom = { id: dmId, label: `@${prof.username}`, peerUid: otherUid, isPrivate: true, participants: [currentUser.uid, otherUid] };
       if (!friendsMap[otherUid]) {
         friendsMap[otherUid] = { uid: otherUid, username: prof.username, avatarData: prof.avatarData || "", lastText: "", lastTime: Date.now() };
         if (shouldPersist) persistFriends();
       }
       unreadCounts[dmId] = 0;
       showChatView();
-      ensureUserProfileLoaded(otherUid, prof.username).then(() => {
-        updatePeerHeader();
-        renderFriendsList();
-      });
+      ensureUserProfileLoaded(otherUid, prof.username).then(() => { updatePeerHeader(); renderFriendsList(); });
     }
 
     function renderCurrentMessages() {
       if (!currentRoom || !currentUser) return;
-      const roomDocs = allUserMessages
-        .filter((m) => m.roomId === currentRoom.id)
-        .sort((a, b) => getMsgMillis(a) - getMsgMillis(b));
-      const optimisticForRoom = pendingOptimistic.filter((m) => m.roomId === currentRoom.id);
-      const merged = [...roomDocs, ...optimisticForRoom];
-
+      const roomDocs = allUserMessages.filter((m) => m.roomId === currentRoom.id).sort((a, b) => getMsgMillis(a) - getMsgMillis(b));
+      const merged = [...roomDocs, ...pendingOptimistic.filter((m) => m.roomId === currentRoom.id)];
       if (!merged.length) {
         messagesEl.innerHTML = `<div class="empty-state">No messages yet with <b>${escapeHtml(currentRoom.label)}</b>.</div>`;
         return;
       }
-
       messagesEl.innerHTML = merged.map((m) => {
         const mine = m.senderUid === currentUser.uid;
-        const time = m.createdAt?.toDate
-          ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          : (m.localTs ? new Date(m.localTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
+        const time = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : (m.localTs ? new Date(m.localTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
         const readers = Array.isArray(m.readBy) ? m.readBy.filter((u) => u !== m.senderUid) : [];
         const receipt = mine ? (m._pending ? "Sending..." : (readers.length ? `Seen (${readers.length})` : "Sent")) : "";
         const prof = userProfilesByUid[m.senderUid] || {};
         const senderLabel = normalizeUsername(prof.username || m.senderName, "user");
-        const avatarHtml = prof.avatarData
-          ? `<img src="${prof.avatarData}" alt="${escapeHtml(senderLabel)}" />`
-          : escapeHtml(senderLabel.charAt(0).toUpperCase());
-
+        const avatarHtml = prof.avatarData ? `<img src="${prof.avatarData}" alt="${escapeHtml(senderLabel)}" />` : escapeHtml(senderLabel.charAt(0).toUpperCase());
         let body = `<div>${escapeHtml(m.text || "")}${m.edited ? " <small style='color:#7ec8e3;'>(edited)</small>" : ""}</div>`;
         if (m.mediaData && m.mediaType === "image") body += `<img src="${m.mediaData}" alt="image" />`;
         else if (m.mediaData && m.mediaType === "audio") {
           const isLegacyWebm = String(m.mediaData).startsWith("data:audio/webm");
           if (isLegacyWebm && /iPhone|iPad|iPod|Safari/i.test(navigator.userAgent) && !/Chrome|CriOS/i.test(navigator.userAgent)) {
-            body += `<div style="font-size:12px;color:#fca5a5;margin-top:6px;">Voice format (webm) not supported on iPhone Safari. Re-record voice.</div>`;
+            body += `<div style="font-size:12px;color:#fca5a5;margin-top:6px;">Voice format (webm) not supported on iPhone Safari.</div>`;
           } else {
             body += `<audio controls playsinline preload="metadata" src="${m.mediaData}"></audio>`;
           }
         }
-
         return `
           <div class="msg-row ${mine ? "mine" : ""}">
             <div class="avatar sm" data-uid="${escapeHtml(m.senderUid || "")}" style="cursor:pointer;">${avatarHtml}</div>
@@ -1040,123 +981,261 @@
               ${body}
               ${mine && !m._pending ? `<div class="actions"><button data-edit="${m.id}">Edit</button><button data-del="${m.id}">Delete</button></div>` : ""}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
       messagesEl.scrollTop = messagesEl.scrollHeight;
 
-      messagesEl.querySelectorAll(".avatar[data-uid]").forEach((av) => {
-        av.addEventListener("click", () => {
-          const uid = av.dataset.uid;
-          if (uid) openProfileModal(uid, uid === currentUser?.uid);
-        });
-      });
-
+      messagesEl.querySelectorAll(".avatar[data-uid]").forEach((av) => av.addEventListener("click", () => av.dataset.uid && openProfileModal(av.dataset.uid, av.dataset.uid === currentUser?.uid)));
       roomDocs.forEach((d) => {
         const readBy = Array.isArray(d.readBy) ? d.readBy : [];
         if (d.senderUid && d.senderUid !== currentUser.uid && !readBy.includes(currentUser.uid) && !markedReadIds.has(d.id)) {
           markedReadIds.add(d.id);
-          updateDoc(doc(db, "kone_messages", d.id), { readBy: arrayUnion(currentUser.uid) }).catch(() => {
-            markedReadIds.delete(d.id);
-          });
+          updateDoc(doc(db, "kone_messages", d.id), { readBy: arrayUnion(currentUser.uid) }).catch(() => markedReadIds.delete(d.id));
         }
       });
-
-      messagesEl.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.edit;
-          const current = roomDocs.find((x) => x.id === id);
-          const nextText = prompt("Edit message:", current?.text || "");
-          if (nextText && nextText.trim()) {
-            await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true }).catch((err) => showDiag(err.message, true));
-          }
-        });
-      });
-      messagesEl.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (confirm("Delete this message?")) {
-            await deleteDoc(doc(db, "kone_messages", btn.dataset.del)).catch((err) => showDiag(err.message, true));
-          }
-        });
-      });
+      messagesEl.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", async () => {
+        const id = btn.dataset.edit;
+        const current = roomDocs.find((x) => x.id === id);
+        const nextText = prompt("Edit message:", current?.text || "");
+        if (nextText && nextText.trim()) await updateDoc(doc(db, "kone_messages", id), { text: nextText.trim(), edited: true }).catch((err) => showDiag(err.message, true));
+      }));
+      messagesEl.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (confirm("Delete this message?")) await deleteDoc(doc(db, "kone_messages", btn.dataset.del)).catch((err) => showDiag(err.message, true));
+      }));
     }
 
     function startInboxListener() {
       if (unsubscribeInbox) unsubscribeInbox();
       if (!currentUser) return;
       inboxReady = false;
-
-      const q = query(
-        collection(db, "kone_messages"),
-        where("participants", "array-contains", currentUser.uid),
-        limit(200)
-      );
-
-      unsubscribeInbox = onSnapshot(
-        q,
-        async (snap) => {
-          allUserMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          showDiag(`Synced (${allUserMessages.length} msgs)`, false);
-
-          const peerUidsToLoad = new Set();
-          for (const m of allUserMessages) {
-            const participants = Array.isArray(m.participants) ? m.participants : [];
-            const otherUid = participants.find((u) => u && u !== currentUser.uid) || (m.senderUid !== currentUser.uid ? m.senderUid : null);
-            const ms = getMsgMillis(m);
-            const preview = m.mediaType === "image" ? "[Photo]" : (m.mediaType === "audio" ? "[Voice]" : (m.text || ""));
-
-            if (otherUid) {
-              if (!friendsMap[otherUid]) {
-                friendsMap[otherUid] = {
-                  uid: otherUid,
-                  username: normalizeUsername(m.senderUid === otherUid ? m.senderName : otherUid, otherUid),
-                  avatarData: "",
-                  lastText: preview,
-                  lastTime: ms
-                };
-                peerUidsToLoad.add(otherUid);
-              } else if (ms >= (friendsMap[otherUid].lastTime || 0)) {
-                friendsMap[otherUid].lastText = preview;
-                friendsMap[otherUid].lastTime = ms;
-              }
+      const q = query(collection(db, "kone_messages"), where("participants", "array-contains", currentUser.uid), limit(200));
+      unsubscribeInbox = onSnapshot(q, async (snap) => {
+        allUserMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        showDiag(`Synced (${allUserMessages.length} msgs)`, false);
+        const peerUidsToLoad = new Set();
+        for (const m of allUserMessages) {
+          const participants = Array.isArray(m.participants) ? m.participants : [];
+          const otherUid = participants.find((u) => u && u !== currentUser.uid) || (m.senderUid !== currentUser.uid ? m.senderUid : null);
+          const ms = getMsgMillis(m);
+          const preview = m.mediaType === "image" ? "[Photo]" : (m.mediaType === "audio" ? "[Voice]" : (m.text || ""));
+          if (otherUid) {
+            if (!friendsMap[otherUid]) {
+              friendsMap[otherUid] = { uid: otherUid, username: normalizeUsername(m.senderUid === otherUid ? m.senderName : otherUid, otherUid), avatarData: "", lastText: preview, lastTime: ms };
+              peerUidsToLoad.add(otherUid);
+            } else if (ms >= (friendsMap[otherUid].lastTime || 0)) {
+              friendsMap[otherUid].lastText = preview;
+              friendsMap[otherUid].lastTime = ms;
             }
           }
-
-          if (peerUidsToLoad.size) {
-            await Promise.all([...peerUidsToLoad].map((uid) => ensureUserProfileLoaded(uid, friendsMap[uid]?.username)));
-          }
-
-          if (inboxReady && snap.docChanges().some((c) => c.type === "added")) {
-            for (const ch of snap.docChanges().filter((c) => c.type === "added")) {
-              const d = ch.doc.data();
-              if (d.senderUid && d.senderUid !== currentUser.uid) {
-                playBeep("receive");
-                if (chatView.classList.contains("hidden") || !currentRoom || currentRoom.id !== d.roomId || document.hidden) {
-                  unreadCounts[d.roomId] = (unreadCounts[d.roomId] || 0) + 1;
-                }
-              }
+        }
+        if (peerUidsToLoad.size) await Promise.all([...peerUidsToLoad].map((uid) => ensureUserProfileLoaded(uid, friendsMap[uid]?.username)));
+        if (inboxReady && snap.docChanges().some((c) => c.type === "added")) {
+          for (const ch of snap.docChanges().filter((c) => c.type === "added")) {
+            const d = ch.doc.data();
+            if (d.senderUid && d.senderUid !== currentUser.uid) {
+              playBeep("receive");
+              if (chatView.classList.contains("hidden") || !currentRoom || currentRoom.id !== d.roomId || document.hidden) unreadCounts[d.roomId] = (unreadCounts[d.roomId] || 0) + 1;
             }
           }
-          inboxReady = true;
-
-          renderFriendsList();
-          renderOnlineStrip();
-          if (!chatView.classList.contains("hidden")) {
-            updatePeerHeader();
-            renderCurrentMessages();
-          }
-        },
-        (err) => showDiag(`Inbox Error: ${err.message}`, true)
-      );
+        }
+        inboxReady = true;
+        renderFriendsList();
+        renderOnlineStrip();
+        if (!chatView.classList.contains("hidden")) { updatePeerHeader(); renderCurrentMessages(); }
+      }, (err) => showDiag(`Inbox Error: ${err.message}`, true));
     }
+
+    /* ================= WEBRTC AUDIO / VIDEO CALLS ================= */
+    function setupPeerConnection(callId, peerUid, isCaller) {
+      pc = new RTCPeerConnection(rtcConfig);
+      if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+
+      pc.ontrack = (ev) => {
+        if (ev.streams && ev.streams[0]) remoteVideo.srcObject = ev.streams[0];
+      };
+
+      const roleIceKey = isCaller ? "callerIce" : "calleeIce";
+      const remoteIceKey = isCaller ? "calleeIce" : "callerIce";
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) push(ref(rtdb, `calls/${callId}/${roleIceKey}`), ev.candidate.toJSON()).catch(() => {});
+      };
+
+      if (unsubscribeCallIce) unsubscribeCallIce();
+      unsubscribeCallIce = onChildAdded(ref(rtdb, `calls/${callId}/${remoteIceKey}`), (snap) => {
+        const cand = snap.val();
+        if (cand && pc) pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+      });
+
+      if (unsubscribeCallRoom) unsubscribeCallRoom();
+      unsubscribeCallRoom = onValue(ref(rtdb, `calls/${callId}`), async (snap) => {
+        const data = snap.val();
+        if (!data) { cleanupCallUI(); return; }
+        if (data.status === "ended" || data.status === "declined") {
+          callStateText.textContent = data.status === "declined" ? "Call declined" : "Call ended";
+          setTimeout(() => endCall(false), 700);
+          return;
+        }
+        if (isCaller && data.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {});
+          callStateText.textContent = "Connected";
+        }
+      });
+    }
+
+    async function startOutgoingCall(type) {
+      if (!currentUser || !currentRoom?.peerUid) return;
+      if (activeCall) return;
+      const peerUid = currentRoom.peerUid;
+      const peerProf = userProfilesByUid[peerUid] || friendsMap[peerUid] || { username: "friend", avatarData: "" };
+      const callId = `${currentUser.uid}_${peerUid}_${Date.now()}`;
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
+      } catch (err) {
+        showDiag(`Media Error: ${err.message}`, true);
+        return;
+      }
+
+      activeCall = { callId, peerUid, peerUsername: peerProf.username, type, isCaller: true };
+      isMuted = false; isCamOff = type !== "video";
+      toggleMuteBtn.textContent = "Mute"; toggleMuteBtn.classList.remove("active");
+      toggleCamBtn.classList.toggle("hidden", type !== "video");
+      toggleCamBtn.textContent = "Cam ON"; toggleCamBtn.classList.remove("active");
+
+      localVideo.srcObject = type === "video" ? localStream : null;
+      localVideo.classList.toggle("hidden", type !== "video");
+      remoteVideo.classList.toggle("hidden", type !== "video");
+      audioCallAvatar.classList.toggle("hidden", type === "video");
+      renderAvatar(audioCallAvatar, peerProf.username, peerProf.avatarData);
+      callPeerLabel.textContent = `@${peerProf.username}`;
+      callStateText.textContent = type === "video" ? "Video calling..." : "Calling...";
+      callOverlay.classList.remove("hidden");
+
+      setupPeerConnection(callId, peerUid, true);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await set(ref(rtdb, `calls/${callId}`), {
+        callId,
+        callerUid: currentUser.uid,
+        callerUsername: currentUser.username,
+        callerAvatar: currentUser.avatarData || "",
+        calleeUid: peerUid,
+        type,
+        status: "ringing",
+        offer: { type: offer.type, sdp: offer.sdp },
+        createdAt: rtdbServerTimestamp()
+      });
+    }
+
+    async function acceptIncomingCall() {
+      if (!pendingIncomingCall || !currentUser) return;
+      const callData = pendingIncomingCall;
+      pendingIncomingCall = null;
+      incomingCallModal.classList.remove("show");
+      stopRingtone();
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callData.type === "video" });
+      } catch (err) {
+        showDiag(`Media Error: ${err.message}`, true);
+        await set(ref(rtdb, `calls/${callData.callId}/status`), "declined").catch(() => {});
+        return;
+      }
+
+      activeCall = { callId: callData.callId, peerUid: callData.callerUid, peerUsername: callData.callerUsername, type: callData.type, isCaller: false };
+      isMuted = false; isCamOff = callData.type !== "video";
+      toggleMuteBtn.textContent = "Mute"; toggleMuteBtn.classList.remove("active");
+      toggleCamBtn.classList.toggle("hidden", callData.type !== "video");
+      toggleCamBtn.textContent = "Cam ON"; toggleCamBtn.classList.remove("active");
+
+      localVideo.srcObject = callData.type === "video" ? localStream : null;
+      localVideo.classList.toggle("hidden", callData.type !== "video");
+      remoteVideo.classList.toggle("hidden", callData.type !== "video");
+      audioCallAvatar.classList.toggle("hidden", callData.type === "video");
+      renderAvatar(audioCallAvatar, callData.callerUsername, callData.callerAvatar || "");
+      callPeerLabel.textContent = `@${callData.callerUsername}`;
+      callStateText.textContent = "Connected";
+      callOverlay.classList.remove("hidden");
+
+      setupPeerConnection(callData.callId, callData.callerUid, false);
+      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await updateDoc ? null : null;
+      await set(ref(rtdb, `calls/${callData.callId}/answer`), { type: answer.type, sdp: answer.sdp });
+      await set(ref(rtdb, `calls/${callData.callId}/status`), "accepted");
+    }
+
+    async function declineIncomingCall() {
+      stopRingtone();
+      incomingCallModal.classList.remove("show");
+      if (pendingIncomingCall) {
+        await set(ref(rtdb, `calls/${pendingIncomingCall.callId}/status`), "declined").catch(() => {});
+        pendingIncomingCall = null;
+      }
+    }
+
+    function cleanupCallUI() {
+      stopRingtone();
+      if (unsubscribeCallRoom) { unsubscribeCallRoom(); unsubscribeCallRoom = null; }
+      if (unsubscribeCallIce) { unsubscribeCallIce(); unsubscribeCallIce = null; }
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+      remoteVideo.srcObject = null;
+      localVideo.srcObject = null;
+      activeCall = null;
+      callOverlay.classList.add("hidden");
+    }
+
+    async function endCall(notifyRemote = true) {
+      const cid = activeCall?.callId;
+      cleanupCallUI();
+      if (notifyRemote && cid) {
+        await set(ref(rtdb, `calls/${cid}/status`), "ended").catch(() => {});
+        setTimeout(() => remove(ref(rtdb, `calls/${cid}`)).catch(() => {}), 2000);
+      }
+    }
+
+    function listenForIncomingCalls(uid) {
+      onValue(ref(rtdb, "calls"), (snap) => {
+        const all = snap.val() || {};
+        if (activeCall || pendingIncomingCall) return;
+        const incoming = Object.values(all).find((c) => c && c.calleeUid === uid && c.status === "ringing" && c.offer);
+        if (!incoming) return;
+        pendingIncomingCall = incoming;
+        document.getElementById("incomingCallTitle").textContent = incoming.type === "video" ? "Incoming Video Call" : "Incoming Audio Call";
+        renderAvatar(document.getElementById("incomingAvatar"), incoming.callerUsername, incoming.callerAvatar || "");
+        document.getElementById("incomingPeerHandle").textContent = `@${incoming.callerUsername}`;
+        incomingCallModal.classList.add("show");
+        startRingtone();
+      });
+    }
+
+    document.getElementById("audioCallBtn").addEventListener("click", () => startOutgoingCall("audio"));
+    document.getElementById("videoCallBtn").addEventListener("click", () => startOutgoingCall("video"));
+    document.getElementById("acceptCallBtn").addEventListener("click", acceptIncomingCall);
+    document.getElementById("declineCallBtn").addEventListener("click", declineIncomingCall);
+    document.getElementById("hangupCallBtn").addEventListener("click", () => endCall(true));
+    toggleMuteBtn.addEventListener("click", () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; });
+      toggleMuteBtn.textContent = isMuted ? "Unmute" : "Mute";
+      toggleMuteBtn.classList.toggle("active", isMuted);
+    });
+    toggleCamBtn.addEventListener("click", () => {
+      if (!localStream) return;
+      isCamOff = !isCamOff;
+      localStream.getVideoTracks().forEach((t) => { t.enabled = !isCamOff; });
+      toggleCamBtn.textContent = isCamOff ? "Cam OFF" : "Cam ON";
+      toggleCamBtn.classList.toggle("active", isCamOff);
+    });
 
     function resetIdleTimer() {
       if (!currentUser || appShell.classList.contains("hidden")) return;
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        lockMsg.textContent = "Locked due to inactivity. Enter your PIN.";
-        lockModal.classList.add("show");
-      }, IDLE_MS);
+      idleTimer = setTimeout(() => { lockMsg.textContent = "Locked due to inactivity. Enter your PIN."; lockModal.classList.add("show"); }, IDLE_MS);
     }
     ["click", "keydown", "mousemove", "touchstart"].forEach((ev) => window.addEventListener(ev, resetIdleTimer, { passive: true }));
 
@@ -1169,51 +1248,28 @@
     }
 
     async function showChat(userObj) {
-      const safeUser = {
-        uid: userObj.uid,
-        username: normalizeUsername(userObj.username, userObj.email || userObj.uid),
-        avatarData: userObj.avatarData || ""
-      };
-      currentUser = safeUser;
-      currentRoom = null;
-      friendsMap = {};
-      allUserMessages = [];
-      pendingOptimistic = [];
-      unreadCounts = {};
-
+      const safeUser = { uid: userObj.uid, username: normalizeUsername(userObj.username, userObj.email || userObj.uid), avatarData: userObj.avatarData || "" };
+      currentUser = safeUser; currentRoom = null; friendsMap = {}; allUserMessages = []; pendingOptimistic = []; unreadCounts = {};
       let docData = {};
-      try {
-        const snap = await getDoc(doc(db, "kone_users", safeUser.uid));
-        if (snap.exists()) docData = snap.data();
-      } catch {}
-
+      try { const snap = await getDoc(doc(db, "kone_users", safeUser.uid)); if (snap.exists()) docData = snap.data(); } catch {}
       if (docData.avatarData) currentUser.avatarData = docData.avatarData;
       userProfilesByUid[currentUser.uid] = { ...currentUser, loaded: true };
-
       let localFriends = [];
       try { localFriends = JSON.parse(localStorage.getItem(friendsStorageKey()) || "[]"); } catch {}
-      const cloudFriends = Array.isArray(docData.friends) ? docData.friends : [];
-      for (const f of [...cloudFriends, ...localFriends]) {
+      for (const f of [...(Array.isArray(docData.friends) ? docData.friends : []), ...localFriends]) {
         if (f && f.uid && f.uid !== currentUser.uid) {
-          friendsMap[f.uid] = {
-            uid: f.uid,
-            username: normalizeUsername(f.username, f.uid),
-            avatarData: f.avatarData || "",
-            lastText: "",
-            lastTime: 0
-          };
+          friendsMap[f.uid] = { uid: f.uid, username: normalizeUsername(f.username, f.uid), avatarData: f.avatarData || "", lastText: "", lastTime: 0 };
           userProfilesByUid[f.uid] = { ...friendsMap[f.uid], loaded: false };
         }
       }
-
       myProfileNameEl.textContent = `@${currentUser.username}`;
       renderAvatar(myAvatarEl, currentUser.username, currentUser.avatarData);
       authWrapper.classList.add("hidden");
       appShell.classList.remove("hidden");
       showListView();
-
       startInboxListener();
       startPresenceAndTyping(currentUser);
+      listenForIncomingCalls(currentUser.uid);
       resetIdleTimer();
     }
 
@@ -1223,24 +1279,17 @@
       onDisconnect(statusRef).set({ username: userObj.username, online: false, lastSeen: rtdbServerTimestamp() });
       onDisconnect(typingRef).remove();
       set(statusRef, { username: userObj.username, online: true, lastSeen: rtdbServerTimestamp() });
-
       if (unsubscribeStatus) unsubscribeStatus();
       unsubscribeStatus = onValue(ref(rtdb, "status"), async (snap) => {
         rtdbStatusMap = snap.val() || {};
-        const entries = Object.entries(rtdbStatusMap);
-        await Promise.all(entries.map(([uid, u]) => ensureUserProfileLoaded(uid, u?.username || "user")));
-        renderOnlineStrip();
-        renderFriendsList();
-        updatePeerHeader();
+        await Promise.all(Object.entries(rtdbStatusMap).map(([uid, u]) => ensureUserProfileLoaded(uid, u?.username || "user")));
+        renderOnlineStrip(); renderFriendsList(); updatePeerHeader();
       });
-
       if (unsubscribeTyping) unsubscribeTyping();
       unsubscribeTyping = onValue(ref(rtdb, "typing"), (snap) => {
         const data = snap.val() || {};
         if (!currentRoom) { typingBar.textContent = ""; return; }
-        const others = Object.entries(data)
-          .filter(([uid, v]) => uid !== userObj.uid && v && v.isTyping && v.roomId === currentRoom.id)
-          .map(([, v]) => `@${normalizeUsername(v.username, "user")}`);
+        const others = Object.entries(data).filter(([uid, v]) => uid !== userObj.uid && v && v.isTyping && v.roomId === currentRoom.id).map(([, v]) => `@${normalizeUsername(v.username, "user")}`);
         typingBar.textContent = others.length ? `${others.join(", ")} typing...` : "";
       });
     }
@@ -1249,26 +1298,18 @@
       modalTargetUid = uid;
       const prof = await ensureUserProfileLoaded(uid, isSelf ? currentUser?.username : "user");
       const st = rtdbStatusMap[uid];
-      const isOnline = Boolean(st?.online);
       document.getElementById("profileModalTitle").textContent = isSelf ? "My Profile" : "Friend Profile";
       renderAvatar(document.getElementById("profileModalAvatar"), prof?.username, prof?.avatarData);
       document.getElementById("profileModalHandle").textContent = `@${prof?.username || "user"}`;
-      document.getElementById("profileModalStatus").textContent = isOnline ? "Online now" : formatLastSeen(st?.lastSeen);
+      document.getElementById("profileModalStatus").textContent = st?.online ? "Online now" : formatLastSeen(st?.lastSeen);
       document.getElementById("selfAvatarControls").classList.toggle("hidden", !isSelf);
       document.getElementById("dmFromProfileBtn").classList.toggle("hidden", isSelf);
       profileModal.classList.add("show");
     }
 
     document.getElementById("myProfileBtn").addEventListener("click", () => currentUser && openProfileModal(currentUser.uid, true));
-    document.getElementById("peerProfileBtn").addEventListener("click", () => {
-      if (currentRoom?.peerUid) openProfileModal(currentRoom.peerUid, currentRoom.peerUid === currentUser?.uid);
-    });
-    document.getElementById("dmFromProfileBtn").addEventListener("click", () => {
-      if (modalTargetUid && modalTargetUid !== currentUser?.uid) {
-        profileModal.classList.remove("show");
-        openDMWithUid(modalTargetUid);
-      }
-    });
+    document.getElementById("peerProfileBtn").addEventListener("click", () => currentRoom?.peerUid && openProfileModal(currentRoom.peerUid, currentRoom.peerUid === currentUser?.uid));
+    document.getElementById("dmFromProfileBtn").addEventListener("click", () => { if (modalTargetUid && modalTargetUid !== currentUser?.uid) { profileModal.classList.remove("show"); openDMWithUid(modalTargetUid); } });
     document.getElementById("closeProfileModalBtn").addEventListener("click", () => profileModal.classList.remove("show"));
 
     const avatarFileInput = document.getElementById("avatarFileInput");
@@ -1298,31 +1339,16 @@
         const otherUid = unameSnap.data().uid;
         if (otherUid === currentUser.uid) { alert("That is your own account."); return; }
         await ensureUserProfileLoaded(otherUid, uname);
-        friendsMap[otherUid] = {
-          uid: otherUid,
-          username: uname,
-          avatarData: userProfilesByUid[otherUid]?.avatarData || "",
-          lastText: friendsMap[otherUid]?.lastText || "",
-          lastTime: friendsMap[otherUid]?.lastTime || Date.now()
-        };
-        persistFriends();
-        inputEl.value = "";
-        openDMWithUid(otherUid, uname);
+        friendsMap[otherUid] = { uid: otherUid, username: uname, avatarData: userProfilesByUid[otherUid]?.avatarData || "", lastText: friendsMap[otherUid]?.lastText || "", lastTime: friendsMap[otherUid]?.lastTime || Date.now() };
+        persistFriends(); inputEl.value = ""; openDMWithUid(otherUid, uname);
       } catch (err) { alert(`Add friend error: ${err.message}`); }
     });
 
     async function setTyping(isTyping) {
       if (!currentUser || !currentRoom) return;
-      await set(ref(rtdb, `typing/${currentUser.uid}`), {
-        username: currentUser.username, roomId: currentRoom.id, isTyping, updatedAt: rtdbServerTimestamp()
-      }).catch(() => {});
+      await set(ref(rtdb, `typing/${currentUser.uid}`), { username: currentUser.username, roomId: currentRoom.id, isTyping, updatedAt: rtdbServerTimestamp() }).catch(() => {});
     }
-
-    msgInput.addEventListener("input", () => {
-      setTyping(true);
-      clearTimeout(typingTimer);
-      typingTimer = setTimeout(() => setTyping(false), 1200);
-    });
+    msgInput.addEventListener("input", () => { setTyping(true); clearTimeout(typingTimer); typingTimer = setTimeout(() => setTyping(false), 1200); });
 
     document.getElementById("toRegister").addEventListener("click", () => { authWrapper.classList.add("active"); overlayText.innerHTML = "WELCOME!"; });
     document.getElementById("toLogin").addEventListener("click", () => { authWrapper.classList.remove("active"); overlayText.innerHTML = "WELCOME<br />BACK!"; });
@@ -1330,10 +1356,7 @@
     onAuthStateChanged(auth, async (user) => {
       if (!user) { currentUser = null; showAuth(); return; }
       const saved = getSession();
-      if (saved && saved.uid === user.uid && saved.username && saved.username !== "null") {
-        showChat({ uid: user.uid, username: saved.username, email: user.email });
-        return;
-      }
+      if (saved && saved.uid === user.uid && saved.username && saved.username !== "null") { showChat({ uid: user.uid, username: saved.username, email: user.email }); return; }
       const snap = await getDoc(doc(db, "kone_users", user.uid)).catch(() => null);
       const d = snap?.exists() ? snap.data() : {};
       const username = normalizeUsername(d.username, user.email || user.uid);
@@ -1358,13 +1381,8 @@
         if (!snap.exists() || snap.data().pinHash !== pinHash) {
           const fails = Number(localStorage.getItem("kone_pin_fails") || 0) + 1;
           localStorage.setItem("kone_pin_fails", String(fails));
-          if (fails >= MAX_PIN_ATTEMPTS) {
-            localStorage.setItem("kone_pin_lock_until", String(Date.now() + LOCKOUT_MS));
-            localStorage.setItem("kone_pin_fails", "0");
-          }
-          clearSession(); await signOut(auth);
-          setStatus(`PIN mismatch (${fails}/${MAX_PIN_ATTEMPTS})`);
-          return;
+          if (fails >= MAX_PIN_ATTEMPTS) { localStorage.setItem("kone_pin_lock_until", String(Date.now() + LOCKOUT_MS)); localStorage.setItem("kone_pin_fails", "0"); }
+          clearSession(); await signOut(auth); setStatus(`PIN mismatch (${fails}/${MAX_PIN_ATTEMPTS})`); return;
         }
         localStorage.setItem("kone_pin_fails", "0");
         const d = snap.data();
@@ -1389,9 +1407,7 @@
         const pinHash = await hashPin(pin);
         const unameRef = doc(db, "kone_usernames", username);
         const existing = await getDoc(unameRef);
-        if (existing.exists() && existing.data()?.uid !== cred.user.uid) {
-          await signOut(auth); setStatus(`@${username} is already taken.`); return;
-        }
+        if (existing.exists() && existing.data()?.uid !== cred.user.uid) { await signOut(auth); setStatus(`@${username} is already taken.`); return; }
         await setDoc(unameRef, { uid: cred.user.uid }, { merge: true });
         await setDoc(doc(db, "kone_users", cred.user.uid), { username, email, pinHash, avatarData: "", friends: [], createdAt: Date.now() });
         saveSession({ uid: cred.user.uid, username }, remember);
@@ -1403,40 +1419,15 @@
       if (!currentUser || !currentRoom?.peerUid) return;
       const participants = [currentUser.uid, currentRoom.peerUid];
       const tempId = "opt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-      const optDoc = {
-        id: tempId,
-        roomId: currentRoom.id,
-        isPrivate: true,
-        participants,
-        senderUid: currentUser.uid,
-        senderName: currentUser.username,
-        readBy: [currentUser.uid],
-        localTs: Date.now(),
-        _pending: true,
-        ...payload
-      };
-      pendingOptimistic.push(optDoc);
+      pendingOptimistic.push({ id: tempId, roomId: currentRoom.id, isPrivate: true, participants, senderUid: currentUser.uid, senderName: currentUser.username, readBy: [currentUser.uid], localTs: Date.now(), _pending: true, ...payload });
       renderCurrentMessages();
-
       try {
-        await addDoc(collection(db, "kone_messages"), {
-          roomId: currentRoom.id,
-          isPrivate: true,
-          participants,
-          senderUid: currentUser.uid,
-          senderName: currentUser.username,
-          readBy: [currentUser.uid],
-          createdAt: serverTimestamp(),
-          ...payload
-        });
+        await addDoc(collection(db, "kone_messages"), { roomId: currentRoom.id, isPrivate: true, participants, senderUid: currentUser.uid, senderName: currentUser.username, readBy: [currentUser.uid], createdAt: serverTimestamp(), ...payload });
         pendingOptimistic = pendingOptimistic.filter((x) => x.id !== tempId);
-        renderCurrentMessages();
-        showDiag("Sent.", false);
-        playBeep("send");
+        renderCurrentMessages(); showDiag("Sent.", false); playBeep("send");
       } catch (err) {
         pendingOptimistic = pendingOptimistic.filter((x) => x.id !== tempId);
-        renderCurrentMessages();
-        showDiag(`Send Error: ${err.message}`, true);
+        renderCurrentMessages(); showDiag(`Send Error: ${err.message}`, true);
       }
     }
 
@@ -1444,20 +1435,14 @@
       e.preventDefault();
       const text = msgInput.value.trim();
       if (!text) return;
-      msgInput.value = "";
-      clearTimeout(typingTimer);
-      await setTyping(false);
-      await sendMessagePayload({ text });
+      msgInput.value = ""; clearTimeout(typingTimer); await setTyping(false); await sendMessagePayload({ text });
     });
 
     document.getElementById("attachBtn").addEventListener("click", () => imageInput.click());
     imageInput.addEventListener("change", async () => {
-      const file = imageInput.files?.[0];
-      if (!file) return;
-      try {
-        const mediaData = await compressImageToDataUrl(file);
-        await sendMessagePayload({ text: "", mediaData, mediaType: "image" });
-      } catch (err) { showDiag(`Photo Error: ${err.message}`, true); }
+      const file = imageInput.files?.[0]; if (!file) return;
+      try { const mediaData = await compressImageToDataUrl(file); await sendMessagePayload({ text: "", mediaData, mediaType: "image" }); }
+      catch (err) { showDiag(`Photo Error: ${err.message}`, true); }
       imageInput.value = "";
     });
 
@@ -1466,62 +1451,43 @@
       if (!mediaRecorder || mediaRecorder.state === "inactive") {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioChunks = [];
-          activeMimeType = pickAudioMimeType();
-          mediaRecorder = activeMimeType
-            ? new MediaRecorder(stream, { mimeType: activeMimeType })
-            : new MediaRecorder(stream);
+          audioChunks = []; activeMimeType = pickAudioMimeType();
+          mediaRecorder = activeMimeType ? new MediaRecorder(stream, { mimeType: activeMimeType }) : new MediaRecorder(stream);
           mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
           mediaRecorder.onstop = async () => {
             stream.getTracks().forEach((t) => t.stop());
-            const mime = mediaRecorder.mimeType || activeMimeType || "audio/mp4";
-            const blob = new Blob(audioChunks, { type: mime });
-            try {
-              const mediaData = await blobToDataUrl(blob);
-              await sendMessagePayload({ text: "", mediaData, mediaType: "audio" });
-            } catch (err) { showDiag(`Voice Error: ${err.message}`, true); }
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || activeMimeType || "audio/mp4" });
+            try { const mediaData = await blobToDataUrl(blob); await sendMessagePayload({ text: "", mediaData, mediaType: "audio" }); }
+            catch (err) { showDiag(`Voice Error: ${err.message}`, true); }
           };
-          mediaRecorder.start();
-          voiceBtn.textContent = "Stop"; voiceBtn.classList.add("recording");
+          mediaRecorder.start(); voiceBtn.textContent = "Stop"; voiceBtn.classList.add("recording");
         } catch (err) { showDiag(`Mic Error: ${err.message}`, true); }
-      } else {
-        mediaRecorder.stop();
-        voiceBtn.textContent = "Voice"; voiceBtn.classList.remove("recording");
-      }
+      } else { mediaRecorder.stop(); voiceBtn.textContent = "Voice"; voiceBtn.classList.remove("recording"); }
     });
 
     document.getElementById("lockBtn").addEventListener("click", () => { lockMsg.textContent = "Enter your PIN to unlock."; lockModal.classList.add("show"); });
     document.getElementById("unlockForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
+      e.preventDefault(); if (!currentUser) return;
       const pinHash = await hashPin(document.getElementById("unlockPinInput").value.trim());
       const snap = await getDoc(doc(db, "kone_users", currentUser.uid));
-      if (snap.exists() && snap.data().pinHash === pinHash) {
-        document.getElementById("unlockPinInput").value = ""; lockModal.classList.remove("show"); resetIdleTimer();
-      } else { lockMsg.textContent = "Wrong PIN!"; }
+      if (snap.exists() && snap.data().pinHash === pinHash) { document.getElementById("unlockPinInput").value = ""; lockModal.classList.remove("show"); resetIdleTimer(); }
+      else { lockMsg.textContent = "Wrong PIN!"; }
     });
 
     document.getElementById("openResetPinBtn").addEventListener("click", () => resetPinModal.classList.add("show"));
     document.getElementById("closeResetPinBtn").addEventListener("click", () => resetPinModal.classList.remove("show"));
     document.getElementById("resetPinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("resetEmail").value.trim();
-      const password = document.getElementById("resetPassword").value;
-      const newPin = document.getElementById("resetNewPin").value.trim();
       try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const newHash = await hashPin(newPin);
-        await updateDoc(doc(db, "kone_users", cred.user.uid), { pinHash: newHash });
+        const cred = await signInWithEmailAndPassword(auth, document.getElementById("resetEmail").value.trim(), document.getElementById("resetPassword").value);
+        await updateDoc(doc(db, "kone_users", cred.user.uid), { pinHash: await hashPin(document.getElementById("resetNewPin").value.trim()) });
         resetPinModal.classList.remove("show"); setStatus("PIN updated. Login now.");
       } catch (err) { alert("PIN reset error: " + err.message); }
     });
 
-    soundToggleBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = `Sound: ${soundEnabled ? "ON" : "OFF"}`;
-    });
-
+    soundToggleBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; soundToggleBtn.textContent = `Sound: ${soundEnabled ? "ON" : "OFF"}`; });
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await endCall(true);
       if (currentUser) {
         await set(ref(rtdb, `status/${currentUser.uid}`), { username: currentUser.username, online: false, lastSeen: rtdbServerTimestamp() }).catch(() => {});
         await set(ref(rtdb, `typing/${currentUser.uid}`), null).catch(() => {});
