@@ -294,7 +294,7 @@
       gap: 8px;
     }
     .diag-banner.ok { border-color: rgba(0, 255, 255, 0.35); background: rgba(0, 56, 75, 0.35); color: #b8f5ff; }
-    .diag-banner button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+    .diag-banner button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; flex-shrink: 0; }
 
     .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .empty-state { margin: auto; text-align: center; color: #8ab8cc; font-size: 13.5px; max-width: 300px; line-height: 1.5; }
@@ -667,7 +667,7 @@
     // WebRTC Call State
     let pc = null;
     let localStream = null;
-    let activeCall = null; // { callId, peerUid, peerUsername, type: 'audio'|'video', isCaller }
+    let activeCall = null;
     let pendingIncomingCall = null;
     let isMuted = false;
     let isCamOff = false;
@@ -693,6 +693,61 @@
       return emailPart || "user";
     };
 
+    /* ================= MEDIA ERROR DIAGNOSTICS ================= */
+    function explainMediaError(err, context = "Media") {
+      const isSecure =
+        window.isSecureContext ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1";
+
+      if (!isSecure) {
+        return `${context} Error: HTTPS (or localhost) required for camera/microphone.`;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return `${context} Error: This browser does not support media capture.`;
+      }
+
+      const name = err?.name || "";
+      const map = {
+        NotAllowedError: `${context} Error: Permission denied. Allow Mic/Camera in browser settings.`,
+        PermissionDeniedError: `${context} Error: Permission denied. Allow Mic/Camera in browser settings.`,
+        NotFoundError: `${context} Error: No microphone or camera found on this device.`,
+        DevicesNotFoundError: `${context} Error: No microphone or camera found on this device.`,
+        NotReadableError: `${context} Error: Mic/Camera is busy or locked by another app.`,
+        TrackStartError: `${context} Error: Mic/Camera is busy or locked by another app.`,
+        OverconstrainedError: `${context} Error: Requested camera/mic constraints are not supported.`,
+        SecurityError: `${context} Error: Blocked by browser security policy.`,
+        AbortError: `${context} Error: Media capture was aborted unexpectedly.`
+      };
+      return map[name] || `${context} Error: ${err?.message || name || "Unknown media failure"}`;
+    }
+
+    async function acquireCallStream(callType = "audio", onNotice = () => {}) {
+      const wantsVideo = callType === "video";
+      const constraints = wantsVideo
+        ? { audio: { echoCancellation: true, noiseSuppression: true }, video: { facingMode: "user" } }
+        : { audio: { echoCancellation: true, noiseSuppression: true }, video: false };
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        return { stream, effectiveType: wantsVideo ? "video" : "audio", fallbackUsed: false };
+      } catch (err) {
+        if (wantsVideo && ["NotFoundError", "NotReadableError", "OverconstrainedError"].includes(err?.name)) {
+          try {
+            const audioOnly = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: true, noiseSuppression: true },
+              video: false
+            });
+            onNotice("Camera unavailable — switched to Audio Call.");
+            return { stream: audioOnly, effectiveType: "audio", fallbackUsed: true };
+          } catch (audioErr) {
+            throw new Error(explainMediaError(audioErr, "Audio Call"));
+          }
+        }
+        throw new Error(explainMediaError(err, wantsVideo ? "Video Call" : "Audio Call"));
+      }
+    }
+
     function pickAudioMimeType() {
       if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
       const candidates = ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
@@ -713,8 +768,7 @@
       if (!ts) return "";
       const d = new Date(ts);
       const now = new Date();
-      const sameDay = d.toDateString() === now.toDateString();
-      return sameDay
+      return d.toDateString() === now.toDateString()
         ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : d.toLocaleDateString([], { month: "short", day: "numeric" });
     }
@@ -813,7 +867,7 @@
         const img = new Image();
         const reader = new FileReader();
         reader.onload = () => { img.src = reader.result; };
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error("Photo Error: Failed to read image file."));
         img.onload = () => {
           let { width, height } = img;
           if (width > maxSide || height > maxSide) {
@@ -824,10 +878,10 @@
           canvas.width = width; canvas.height = height;
           canvas.getContext("2d").drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          if (dataUrl.length > MAX_MEDIA_CHARS) reject(new Error("Photo too large even after compression."));
+          if (dataUrl.length > MAX_MEDIA_CHARS) reject(new Error("Photo Error: Image too large after compression."));
           else resolve(dataUrl);
         };
-        img.onerror = reject;
+        img.onerror = () => reject(new Error("Photo Error: Unsupported or corrupted image format."));
         reader.readAsDataURL(file);
       });
     }
@@ -836,10 +890,10 @@
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          if (String(reader.result).length > MAX_MEDIA_CHARS) reject(new Error("Voice note too long for free chat."));
+          if (String(reader.result).length > MAX_MEDIA_CHARS) reject(new Error("Voice Error: Recording too long for free chat."));
           else resolve(reader.result);
         };
-        reader.onerror = reject;
+        reader.onerror = () => reject(new Error("Voice Error: Failed to encode audio."));
         reader.readAsDataURL(blob);
       });
     }
@@ -889,9 +943,7 @@
         const av = prof.avatarData ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />` : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
         return `<div class="story-item" data-uid="${escapeHtml(uid)}"><div class="story-avatar-wrap"><div class="avatar">${av}</div><span class="dot online avatar-dot"></span></div><div class="story-name">${escapeHtml(prof.username)}</div></div>`;
       }).join("");
-      onlineStripEl.querySelectorAll(".story-item[data-uid]").forEach((el) => {
-        el.addEventListener("click", () => openDMWithUid(el.dataset.uid, rtdbStatusMap[el.dataset.uid]?.username));
-      });
+      onlineStripEl.querySelectorAll(".story-item[data-uid]").forEach((el) => el.addEventListener("click", () => openDMWithUid(el.dataset.uid, rtdbStatusMap[el.dataset.uid]?.username)));
     }
 
     function renderFriendsList() {
@@ -970,7 +1022,7 @@
           if (isLegacyWebm && /iPhone|iPad|iPod|Safari/i.test(navigator.userAgent) && !/Chrome|CriOS/i.test(navigator.userAgent)) {
             body += `<div style="font-size:12px;color:#fca5a5;margin-top:6px;">Voice format (webm) not supported on iPhone Safari.</div>`;
           } else {
-            body += `<audio controls playsinline preload="metadata" src="${m.mediaData}"></audio>`;
+            body += `<audio class="msg-audio" controls playsinline preload="metadata" src="${m.mediaData}"></audio>`;
           }
         }
         return `
@@ -984,6 +1036,18 @@
           </div>`;
       }).join("");
       messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      messagesEl.querySelectorAll("audio.msg-audio").forEach((audioEl) => {
+        audioEl.addEventListener("error", () => {
+          const reasons = {
+            1: "Audio loading aborted.",
+            2: "Network error while loading audio.",
+            3: "Audio decode error on this device.",
+            4: "Audio format not supported."
+          };
+          showDiag(`Audio Error: ${reasons[audioEl.error?.code] || "Playback failed."}`, true);
+        });
+      });
 
       messagesEl.querySelectorAll(".avatar[data-uid]").forEach((av) => av.addEventListener("click", () => av.dataset.uid && openProfileModal(av.dataset.uid, av.dataset.uid === currentUser?.uid)));
       roomDocs.forEach((d) => {
@@ -1049,17 +1113,11 @@
     function setupPeerConnection(callId, peerUid, isCaller) {
       pc = new RTCPeerConnection(rtcConfig);
       if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
-
-      pc.ontrack = (ev) => {
-        if (ev.streams && ev.streams[0]) remoteVideo.srcObject = ev.streams[0];
-      };
+      pc.ontrack = (ev) => { if (ev.streams && ev.streams[0]) remoteVideo.srcObject = ev.streams[0]; };
 
       const roleIceKey = isCaller ? "callerIce" : "calleeIce";
       const remoteIceKey = isCaller ? "calleeIce" : "callerIce";
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) push(ref(rtdb, `calls/${callId}/${roleIceKey}`), ev.candidate.toJSON()).catch(() => {});
-      };
+      pc.onicecandidate = (ev) => { if (ev.candidate) push(ref(rtdb, `calls/${callId}/${roleIceKey}`), ev.candidate.toJSON()).catch(() => {}); };
 
       if (unsubscribeCallIce) unsubscribeCallIce();
       unsubscribeCallIce = onChildAdded(ref(rtdb, `calls/${callId}/${remoteIceKey}`), (snap) => {
@@ -1084,32 +1142,34 @@
     }
 
     async function startOutgoingCall(type) {
-      if (!currentUser || !currentRoom?.peerUid) return;
-      if (activeCall) return;
+      if (!currentUser || !currentRoom?.peerUid || activeCall) return;
       const peerUid = currentRoom.peerUid;
       const peerProf = userProfilesByUid[peerUid] || friendsMap[peerUid] || { username: "friend", avatarData: "" };
       const callId = `${currentUser.uid}_${peerUid}_${Date.now()}`;
 
+      let effectiveType = type;
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
+        const acquired = await acquireCallStream(type, (msg) => showDiag(msg, false));
+        localStream = acquired.stream;
+        effectiveType = acquired.effectiveType;
       } catch (err) {
-        showDiag(`Media Error: ${err.message}`, true);
+        showDiag(err.message, true);
         return;
       }
 
-      activeCall = { callId, peerUid, peerUsername: peerProf.username, type, isCaller: true };
-      isMuted = false; isCamOff = type !== "video";
+      activeCall = { callId, peerUid, peerUsername: peerProf.username, type: effectiveType, isCaller: true };
+      isMuted = false; isCamOff = effectiveType !== "video";
       toggleMuteBtn.textContent = "Mute"; toggleMuteBtn.classList.remove("active");
-      toggleCamBtn.classList.toggle("hidden", type !== "video");
+      toggleCamBtn.classList.toggle("hidden", effectiveType !== "video");
       toggleCamBtn.textContent = "Cam ON"; toggleCamBtn.classList.remove("active");
 
-      localVideo.srcObject = type === "video" ? localStream : null;
-      localVideo.classList.toggle("hidden", type !== "video");
-      remoteVideo.classList.toggle("hidden", type !== "video");
-      audioCallAvatar.classList.toggle("hidden", type === "video");
+      localVideo.srcObject = effectiveType === "video" ? localStream : null;
+      localVideo.classList.toggle("hidden", effectiveType !== "video");
+      remoteVideo.classList.toggle("hidden", effectiveType !== "video");
+      audioCallAvatar.classList.toggle("hidden", effectiveType === "video");
       renderAvatar(audioCallAvatar, peerProf.username, peerProf.avatarData);
       callPeerLabel.textContent = `@${peerProf.username}`;
-      callStateText.textContent = type === "video" ? "Video calling..." : "Calling...";
+      callStateText.textContent = effectiveType === "video" ? "Video calling..." : "Calling...";
       callOverlay.classList.remove("hidden");
 
       setupPeerConnection(callId, peerUid, true);
@@ -1121,7 +1181,7 @@
         callerUsername: currentUser.username,
         callerAvatar: currentUser.avatarData || "",
         calleeUid: peerUid,
-        type,
+        type: effectiveType,
         status: "ringing",
         offer: { type: offer.type, sdp: offer.sdp },
         createdAt: rtdbServerTimestamp()
@@ -1135,24 +1195,27 @@
       incomingCallModal.classList.remove("show");
       stopRingtone();
 
+      let effectiveType = callData.type;
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callData.type === "video" });
+        const acquired = await acquireCallStream(callData.type, (msg) => showDiag(msg, false));
+        localStream = acquired.stream;
+        effectiveType = acquired.effectiveType;
       } catch (err) {
-        showDiag(`Media Error: ${err.message}`, true);
+        showDiag(err.message, true);
         await set(ref(rtdb, `calls/${callData.callId}/status`), "declined").catch(() => {});
         return;
       }
 
-      activeCall = { callId: callData.callId, peerUid: callData.callerUid, peerUsername: callData.callerUsername, type: callData.type, isCaller: false };
-      isMuted = false; isCamOff = callData.type !== "video";
+      activeCall = { callId: callData.callId, peerUid: callData.callerUid, peerUsername: callData.callerUsername, type: effectiveType, isCaller: false };
+      isMuted = false; isCamOff = effectiveType !== "video";
       toggleMuteBtn.textContent = "Mute"; toggleMuteBtn.classList.remove("active");
-      toggleCamBtn.classList.toggle("hidden", callData.type !== "video");
+      toggleCamBtn.classList.toggle("hidden", effectiveType !== "video");
       toggleCamBtn.textContent = "Cam ON"; toggleCamBtn.classList.remove("active");
 
-      localVideo.srcObject = callData.type === "video" ? localStream : null;
-      localVideo.classList.toggle("hidden", callData.type !== "video");
-      remoteVideo.classList.toggle("hidden", callData.type !== "video");
-      audioCallAvatar.classList.toggle("hidden", callData.type === "video");
+      localVideo.srcObject = effectiveType === "video" ? localStream : null;
+      localVideo.classList.toggle("hidden", effectiveType !== "video");
+      remoteVideo.classList.toggle("hidden", effectiveType !== "video");
+      audioCallAvatar.classList.toggle("hidden", effectiveType === "video");
       renderAvatar(audioCallAvatar, callData.callerUsername, callData.callerAvatar || "");
       callPeerLabel.textContent = `@${callData.callerUsername}`;
       callStateText.textContent = "Connected";
@@ -1162,7 +1225,6 @@
       await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-      await updateDoc ? null : null;
       await set(ref(rtdb, `calls/${callData.callId}/answer`), { type: answer.type, sdp: answer.sdp });
       await set(ref(rtdb, `calls/${callData.callId}/status`), "accepted");
     }
@@ -1317,6 +1379,7 @@
     avatarFileInput.addEventListener("change", async () => {
       const file = avatarFileInput.files?.[0];
       if (!file || !currentUser) return;
+      if (!file.type.startsWith("image/")) { showDiag("Avatar Error: Please select a valid image file.", true); avatarFileInput.value = ""; return; }
       try {
         const avatarData = await compressImageToDataUrl(file, 240, 0.72);
         await updateDoc(doc(db, "kone_users", currentUser.uid), { avatarData });
@@ -1325,7 +1388,7 @@
         renderAvatar(myAvatarEl, currentUser.username, avatarData);
         renderAvatar(document.getElementById("profileModalAvatar"), currentUser.username, avatarData);
         showDiag("Avatar updated.", false);
-      } catch (err) { showDiag(`Avatar error: ${err.message}`, true); }
+      } catch (err) { showDiag(err.message, true); }
       avatarFileInput.value = "";
     });
 
@@ -1441,8 +1504,9 @@
     document.getElementById("attachBtn").addEventListener("click", () => imageInput.click());
     imageInput.addEventListener("change", async () => {
       const file = imageInput.files?.[0]; if (!file) return;
+      if (!file.type.startsWith("image/")) { showDiag("Photo Error: Please select a valid image file.", true); imageInput.value = ""; return; }
       try { const mediaData = await compressImageToDataUrl(file); await sendMessagePayload({ text: "", mediaData, mediaType: "image" }); }
-      catch (err) { showDiag(`Photo Error: ${err.message}`, true); }
+      catch (err) { showDiag(err.message, true); }
       imageInput.value = "";
     });
 
@@ -1458,10 +1522,10 @@
             stream.getTracks().forEach((t) => t.stop());
             const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || activeMimeType || "audio/mp4" });
             try { const mediaData = await blobToDataUrl(blob); await sendMessagePayload({ text: "", mediaData, mediaType: "audio" }); }
-            catch (err) { showDiag(`Voice Error: ${err.message}`, true); }
+            catch (err) { showDiag(err.message, true); }
           };
           mediaRecorder.start(); voiceBtn.textContent = "Stop"; voiceBtn.classList.add("recording");
-        } catch (err) { showDiag(`Mic Error: ${err.message}`, true); }
+        } catch (err) { showDiag(explainMediaError(err, "Voice"), true); }
       } else { mediaRecorder.stop(); voiceBtn.textContent = "Voice"; voiceBtn.classList.remove("recording"); }
     });
 
