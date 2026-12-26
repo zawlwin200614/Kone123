@@ -320,7 +320,7 @@
       position: fixed;
       inset: 0;
       background: #040811;
-      z-index: 120;
+      z-index: 999;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -367,7 +367,7 @@
     .call-ctl-btn.accept { background: #16a34a; border-color: #86efac; color: #fff; }
 
     /* ================= MODALS ================= */
-    .modal { position: fixed; inset: 0; background: rgba(3,7,13,0.85); display: none; place-items: center; z-index: 130; }
+    .modal { position: fixed; inset: 0; background: rgba(3,7,13,0.85); display: none; place-items: center; z-index: 1000; }
     .modal.show { display: grid; }
     .modal-card {
       width: min(92vw, 370px);
@@ -685,7 +685,7 @@
     const MAX_PIN_ATTEMPTS = 5;
     const LOCKOUT_MS = 60 * 1000;
     const MAX_MEDIA_CHARS = 520000;
-    const CALL_MAX_AGE_MS = 2 * 60 * 1000;
+    const CALL_MAX_AGE_MS = 5 * 60 * 1000;
 
     const setStatus = (t) => { statusBox.textContent = t; };
     const normalizeUsername = (raw, fallback = "user") => {
@@ -972,7 +972,6 @@
       const q = query(collection(db, "kone_messages"), where("participants", "array-contains", currentUser.uid), limit(200));
       unsubscribeInbox = onSnapshot(q, async (snap) => {
         allUserMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        showDiag(`Synced (${allUserMessages.length} msgs)`, false);
         const peerUidsToLoad = new Set();
         for (const m of allUserMessages) {
           const participants = Array.isArray(m.participants) ? m.participants : [];
@@ -1029,7 +1028,15 @@
     }
 
     async function startOutgoingCall(type) {
-      if (!currentUser || !currentRoom?.peerUid || activeCall) return;
+      if (!currentUser || !currentRoom?.peerUid) {
+        showDiag("Call Error: Open a friend DM first.", true);
+        return;
+      }
+      if (activeCall) {
+        showDiag("Call Error: Already in a call. Tap End first.", true);
+        return;
+      }
+
       const peerUid = currentRoom.peerUid;
       const peerProf = userProfilesByUid[peerUid] || friendsMap[peerUid] || { username: "friend", avatarData: "" };
       const callId = `${currentUser.uid}_${peerUid}_${Date.now()}`;
@@ -1037,8 +1044,12 @@
       let effectiveType = type;
       try {
         const acquired = await acquireCallStream(type, (msg) => showDiag(msg, false));
-        localStream = acquired.stream; effectiveType = acquired.effectiveType;
-      } catch (err) { showDiag(err.message, true); return; }
+        localStream = acquired.stream;
+        effectiveType = acquired.effectiveType;
+      } catch (err) {
+        showDiag(err.message, true);
+        return;
+      }
 
       activeCall = { callId, peerUid, peerUsername: peerProf.username, type: effectiveType, isCaller: true };
       isMuted = false; isCamOff = effectiveType !== "video";
@@ -1055,10 +1066,10 @@
       callStateText.textContent = effectiveType === "video" ? "Video calling..." : "Calling...";
       callOverlay.classList.remove("hidden");
 
-      setupPeerConnection(callId, true);
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
       try {
+        setupPeerConnection(callId, true);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
         await set(ref(rtdb, `calls/${callId}`), {
           callId,
           callerUid: currentUser.uid,
@@ -1070,10 +1081,10 @@
           offer: { type: offer.type, sdp: offer.sdp },
           createdAtMs: Date.now()
         });
-        showDiag(`Ringing @${peerProf.username}...`, false);
+        showDiag(`CALL SIGNAL SENT → @${peerProf.username}`, false);
       } catch (err) {
+        callStateText.textContent = `Signal Error: ${err.message}`;
         showDiag(`Call Signal Error: ${err.message}`, true);
-        endCall(false);
       }
     }
 
@@ -1110,12 +1121,17 @@
       callStateText.textContent = "Connected";
       callOverlay.classList.remove("hidden");
 
-      setupPeerConnection(callData.callId, false);
-      await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await set(ref(rtdb, `calls/${callData.callId}/answer`), { type: answer.type, sdp: answer.sdp });
-      await set(ref(rtdb, `calls/${callData.callId}/status`), "accepted");
+      try {
+        setupPeerConnection(callData.callId, false);
+        await pc.setRemoteDescription(new RTCSessionDescription(callData.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await set(ref(rtdb, `calls/${callData.callId}/answer`), { type: answer.type, sdp: answer.sdp });
+        await set(ref(rtdb, `calls/${callData.callId}/status`), "accepted");
+      } catch (err) {
+        callStateText.textContent = `Answer Error: ${err.message}`;
+        showDiag(`Answer Error: ${err.message}`, true);
+      }
     }
 
     async function declineIncomingCall() {
@@ -1181,6 +1197,7 @@
           document.getElementById("incomingPeerHandle").textContent = `@${incoming.callerUsername}`;
           incomingCallModal.classList.add("show");
           startRingtone();
+          showDiag(`INCOMING ${incoming.type.toUpperCase()} CALL from @${incoming.callerUsername}`, false);
         },
         (err) => showDiag(`Incoming Call Listener Error: ${err.message}`, true)
       );
