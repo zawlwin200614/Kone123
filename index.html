@@ -13,7 +13,7 @@
       place-items: center;
       background: #06090f;
       color: #e6f7ff;
-      padding: 12px;
+      padding: 10px;
       overflow: hidden;
     }
     .hidden { display: none !important; }
@@ -130,7 +130,7 @@
     .chat-shell {
       width: min(1060px, 100%);
       height: 100%;
-      max-height: 92dvh;
+      max-height: 96dvh;
       border: 2px solid #00ffff;
       border-radius: 12px;
       box-shadow: 0 0 24px rgba(0,212,255,0.35);
@@ -141,20 +141,20 @@
     }
     .sidebar {
       border-right: 1px solid rgba(0,255,255,0.2);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       background: #070b13;
       min-height: 0;
       overflow-y: auto;
     }
-    .brand { font-size: 16px; font-weight: 800; color: #00ffff; }
+    .brand { font-size: 15px; font-weight: 800; color: #00ffff; }
     .my-profile-card {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 10px;
       background: #0d1626;
       border: 1px solid rgba(0,255,255,0.25);
@@ -164,7 +164,7 @@
     .room-box input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid rgba(0,255,255,0.3);
       background: #0d1422;
@@ -173,7 +173,7 @@
       outline: none;
     }
     .small-btn {
-      padding: 8px 10px;
+      padding: 7px 10px;
       border: none;
       border-radius: 8px;
       background: #00ffff;
@@ -184,10 +184,10 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .section-title { font-size: 11px; color: #7ec8e3; text-transform: uppercase; margin-top: 2px; }
-    .room-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .section-title { font-size: 10.5px; color: #7ec8e3; text-transform: uppercase; margin-top: 2px; }
+    .room-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; }
     .room-item {
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 8px;
       background: #0f1728;
       border: 1px solid transparent;
@@ -232,9 +232,10 @@
       overflow: hidden;
     }
     .chat-header {
-      padding: 10px 16px;
+      padding: 9px 12px;
       border-bottom: 1px solid rgba(0,255,255,0.2);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
@@ -242,13 +243,13 @@
     .peer-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       cursor: pointer;
       min-width: 0;
     }
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1.5px solid #00ffff;
       background: #0d2633;
@@ -256,47 +257,47 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       overflow: hidden;
       flex-shrink: 0;
       position: relative;
     }
-    .avatar.sm { width: 28px; height: 28px; font-size: 11px; }
+    .avatar.sm { width: 26px; height: 26px; font-size: 11px; }
     .avatar.lg { width: 84px; height: 84px; font-size: 28px; margin: 0 auto; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #64748b;
       display: inline-block;
       flex-shrink: 0;
     }
     .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .ghost-btn {
-      padding: 6px 11px;
+      padding: 5px 9px;
       border-radius: 8px;
       border: 1px solid rgba(0,255,255,0.45);
       background: transparent;
       color: #00ffff;
       font-weight: 600;
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
       white-space: nowrap;
     }
     .diag-banner {
-      margin: 8px 16px 0;
-      padding: 8px 12px;
+      margin: 6px 12px 0;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid rgba(248, 113, 113, 0.7);
       background: rgba(127, 29, 29, 0.35);
       color: #fecaca;
-      font-size: 12px;
+      font-size: 11.5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .diag-banner.ok {
       border-color: rgba(0, 255, 255, 0.45);
@@ -316,7 +317,7 @@
     .messages {
       min-height: 0;
       height: 100%;
-      padding: 16px;
+      padding: 12px;
       overflow-y: auto;
       overflow-x: hidden;
       display: flex;
@@ -339,8 +340,8 @@
     }
     .msg-row.mine { flex-direction: row-reverse; }
     .msg {
-      max-width: min(72%, 520px);
-      padding: 10px 13px;
+      max-width: min(78%, 520px);
+      padding: 9px 12px;
       border-radius: 10px;
       background: #10192b;
       border: 1px solid rgba(0,255,255,0.2);
@@ -352,19 +353,19 @@
     .msg .actions { margin-top: 6px; display: flex; gap: 8px; font-size: 11px; }
     .msg .actions button { background: none; border: none; color: #00ffff; cursor: pointer; text-decoration: underline; }
     .msg img { max-width: 100%; width: 240px; border-radius: 8px; margin-top: 6px; display: block; }
-    .msg audio { max-width: 100%; width: 240px; margin-top: 6px; display: block; }
+    .msg audio { max-width: 100%; width: 230px; height: 38px; margin-top: 6px; display: block; }
 
     .typing-bar {
-      padding: 0 16px 6px;
-      font-size: 12px;
+      padding: 0 12px 4px;
+      font-size: 11.5px;
       color: #00ffff;
-      min-height: 20px;
+      min-height: 18px;
     }
     .composer {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
+      gap: 7px;
+      padding: 9px 12px;
       border-top: 1px solid rgba(0,255,255,0.2);
       align-items: center;
       background: #090d16;
@@ -373,7 +374,7 @@
     .composer input[type="text"] {
       flex: 1 1 100%;
       min-width: 0;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 999px;
       border: 1px solid rgba(0,255,255,0.35);
       background: #06090f;
@@ -381,7 +382,7 @@
       outline: none;
     }
     .icon-btn {
-      padding: 9px 12px;
+      padding: 8px 11px;
       border-radius: 999px;
       border: 1px solid rgba(0,255,255,0.4);
       background: #0f1829;
@@ -395,7 +396,7 @@
     .icon-btn.recording { background: #991b1b; color: #fff; border-color: #f87171; }
     .send-btn {
       margin-left: auto;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border: none;
       border-radius: 999px;
       background: linear-gradient(90deg, #00b4ff, #00ffff);
@@ -439,8 +440,22 @@
     }
 
     @media (max-width: 800px) {
-      .chat-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); max-height: 96dvh; }
-      .sidebar { max-height: 190px; border-right: none; border-bottom: 1px solid rgba(0,255,255,0.2); }
+      .chat-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 132px minmax(0, 1fr);
+        max-height: 98dvh;
+      }
+      .sidebar {
+        padding: 8px 10px;
+        gap: 6px;
+        border-right: none;
+        border-bottom: 1px solid rgba(0,255,255,0.25);
+      }
+      .brand, .section-title, .online-list { display: none; }
+      .my-profile-card { padding: 5px 8px; }
+      .room-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+      .room-item { flex-shrink: 0; padding: 6px 9px; }
+      .room-preview { max-width: 90px; }
     }
     @media (max-width: 720px) {
       body { overflow: auto; }
@@ -515,7 +530,7 @@
         <div class="peer-box" id="peerProfileBtn" title="View friend profile">
           <div class="avatar" id="peerAvatar">?</div>
           <div style="min-width:0;">
-            <h1 id="roomTitle" style="font-size:16px;color:#00ffff;">Select Friend</h1>
+            <h1 id="roomTitle" style="font-size:15px;color:#00ffff;">Select Friend</h1>
             <small id="peerMeta" style="color:#9ec8dc;display:flex;align-items:center;gap:6px;">
               <span class="dot" id="peerDot"></span>
               <span id="peerStatusText">No DM open</span>
@@ -648,10 +663,10 @@
     const peerStatusTextEl = document.getElementById("peerStatusText");
 
     let currentUser = null;
-    let currentRoom = null; // { id, label, peerUid, isPrivate, participants }
-    let friendsMap = {}; // uid -> { uid, username, avatarData, lastText, lastTime }
-    let allUserMessages = []; // live messages where currentUser is in participants
-    let pendingOptimistic = []; // temp messages before Firestore confirms
+    let currentRoom = null;
+    let friendsMap = {};
+    let allUserMessages = [];
+    let pendingOptimistic = [];
     let unreadCounts = {};
     let unsubscribeInbox = null;
     let unsubscribeStatus = null;
@@ -661,6 +676,7 @@
     let soundEnabled = true;
     let inboxReady = false;
     let mediaRecorder = null;
+    let activeMimeType = "";
     let audioChunks = [];
     let audioCtx = null;
 
@@ -681,6 +697,18 @@
       const emailPart = String(fallback || "").split("@")[0]?.replace(/[^a-z0-9_]/g, "");
       return emailPart || "user";
     };
+
+    function pickAudioMimeType() {
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+      const candidates = [
+        "audio/mp4",
+        "audio/aac",
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus"
+      ];
+      return candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    }
 
     function formatLastSeen(ts) {
       if (!ts || typeof ts !== "number") return "Offline";
@@ -942,7 +970,14 @@
 
         let body = `<div>${escapeHtml(m.text || "")}${m.edited ? " <small style='color:#7ec8e3;'>(edited)</small>" : ""}</div>`;
         if (m.mediaData && m.mediaType === "image") body += `<img src="${m.mediaData}" alt="image" />`;
-        else if (m.mediaData && m.mediaType === "audio") body += `<audio controls src="${m.mediaData}"></audio>`;
+        else if (m.mediaData && m.mediaType === "audio") {
+          const isLegacyWebm = String(m.mediaData).startsWith("data:audio/webm");
+          if (isLegacyWebm && /iPhone|iPad|iPod|Safari/i.test(navigator.userAgent) && !/Chrome|CriOS/i.test(navigator.userAgent)) {
+            body += `<div style="font-size:12px;color:#fca5a5;margin-top:6px;">Voice format (webm) not supported on iPhone Safari. Re-record voice.</div>`;
+          } else {
+            body += `<audio controls playsinline preload="metadata" src="${m.mediaData}"></audio>`;
+          }
+        }
 
         return `
           <div class="msg-row ${mine ? "mine" : ""}">
@@ -998,7 +1033,6 @@
       if (!currentUser) return;
       inboxReady = false;
 
-      // Single-field array-contains query: NO composite index required, auto-discovers all friends/DMs
       const q = query(
         collection(db, "kone_messages"),
         where("participants", "array-contains", currentUser.uid),
@@ -1053,7 +1087,6 @@
           }
           inboxReady = true;
 
-          // Auto-open first friend if none selected yet
           if (!currentRoom) {
             const firstFriend = Object.values(friendsMap).sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0))[0];
             if (firstFriend) openDMWithUid(firstFriend.uid, firstFriend.username, false);
@@ -1107,7 +1140,6 @@
       if (docData.avatarData) currentUser.avatarData = docData.avatarData;
       userProfilesByUid[currentUser.uid] = { ...currentUser, loaded: true };
 
-      // Load saved friends from cloud + localStorage
       let localFriends = [];
       try { localFriends = JSON.parse(localStorage.getItem(friendsStorageKey()) || "[]"); } catch {}
       const cloudFriends = Array.isArray(docData.friends) ? docData.friends : [];
@@ -1218,7 +1250,6 @@
       avatarFileInput.value = "";
     });
 
-    // Add new friend once -> appears in list & opens DM immediately
     document.getElementById("addFriendBtn").addEventListener("click", async () => {
       const inputEl = document.getElementById("addFriendInput");
       const uname = normalizeUsername(inputEl.value, "");
@@ -1404,11 +1435,15 @@
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
+          activeMimeType = pickAudioMimeType();
+          mediaRecorder = activeMimeType
+            ? new MediaRecorder(stream, { mimeType: activeMimeType })
+            : new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) audioChunks.push(ev.data); };
           mediaRecorder.onstop = async () => {
             stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            const mime = mediaRecorder.mimeType || activeMimeType || "audio/mp4";
+            const blob = new Blob(audioChunks, { type: mime });
             try {
               const mediaData = await blobToDataUrl(blob);
               await sendMessagePayload({ text: "", mediaData, mediaType: "audio" });
