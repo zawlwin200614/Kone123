@@ -25,7 +25,7 @@
       max-width: 840px;
       min-height: 560px;
       border: 2px solid #00ffff;
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: 0 0 25px #00d4ff;
       overflow: hidden;
       background: #090d16;
@@ -126,56 +126,55 @@
       word-break: break-word;
     }
 
-    /* ================= CHAT UI ================= */
-    .chat-shell {
-      width: min(1060px, 100%);
+    /* ================= MESSENGER SHELL (SEPARATE VIEWS) ================= */
+    .app-shell {
+      width: min(520px, 100%);
       height: 100%;
-      max-height: 96dvh;
+      max-height: 98dvh;
       border: 2px solid #00ffff;
-      border-radius: 12px;
-      box-shadow: 0 0 24px rgba(0,212,255,0.35);
+      border-radius: 16px;
+      box-shadow: 0 0 24px rgba(0,212,255,0.3);
       background: #090d16;
-      display: grid;
-      grid-template-columns: 290px minmax(0, 1fr);
       overflow: hidden;
-    }
-    .sidebar {
-      border-right: 1px solid rgba(0,255,255,0.2);
-      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      background: #070b13;
-      min-height: 0;
-      overflow-y: auto;
+      position: relative;
     }
-    .brand { font-size: 15px; font-weight: 800; color: #00ffff; }
-    .my-profile-card {
+    .view {
+      width: 100%;
+      height: 100%;
       display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: #0d1626;
-      border: 1px solid rgba(0,255,255,0.25);
-      cursor: pointer;
+      flex-direction: column;
+      min-height: 0;
     }
-    .room-box { display: flex; gap: 6px; }
-    .room-box input {
-      flex: 1;
-      min-width: 0;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(0,255,255,0.3);
-      background: #0d1422;
-      color: #fff;
-      font-size: 12.5px;
-      outline: none;
+
+    /* -------- SCREEN 1: CHATS / FRIENDS LIST -------- */
+    .list-header {
+      padding: 12px 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0,255,255,0.16);
+    }
+    .list-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+    .list-title { font-size: 20px; font-weight: 800; color: #e6f7ff; }
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .ghost-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(0,255,255,0.4);
+      background: #0d1626;
+      color: #00ffff;
+      font-weight: 600;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .small-btn {
-      padding: 7px 10px;
+      padding: 8px 12px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #00ffff;
       color: #041018;
       font-weight: 700;
@@ -184,23 +183,84 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .section-title { font-size: 10.5px; color: #7ec8e3; text-transform: uppercase; margin-top: 2px; }
-    .room-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; }
-    .room-item {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #0f1728;
-      border: 1px solid transparent;
+
+    .toolbar {
+      padding: 10px 14px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-size: 13px;
+      flex-direction: column;
       gap: 8px;
     }
-    .room-item.active { border-color: #00ffff; background: #0d2633; }
-    .room-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .room-preview { font-size: 11px; color: #8ab8cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 145px; }
+    .search-input, .add-row input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,255,255,0.25);
+      background: #0f1728;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .add-row { display: flex; gap: 8px; }
+
+    .stories-strip {
+      display: flex;
+      gap: 12px;
+      padding: 6px 14px 12px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(0,255,255,0.12);
+      scrollbar-width: none;
+    }
+    .stories-strip::-webkit-scrollbar { display: none; }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      width: 62px;
+    }
+    .story-avatar-wrap { position: relative; }
+    .story-name {
+      font-size: 11px;
+      color: #b8dce9;
+      max-width: 62px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .friends-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .friend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .friend-row:hover { background: #0f192d; }
+    .friend-meta { flex: 1; min-width: 0; }
+    .friend-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .friend-name { font-size: 14.5px; font-weight: 700; color: #f0f9ff; }
+    .friend-time { font-size: 11px; color: #7ca8bd; flex-shrink: 0; }
+    .friend-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+    .friend-preview {
+      font-size: 12.5px;
+      color: #8fb8ca;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .badge {
       background: #00ffff;
       color: #041018;
@@ -210,46 +270,45 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
-    .online-list { display: flex; flex-wrap: wrap; gap: 5px; }
-    .online-pill {
-      font-size: 11.5px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(0,255,255,0.14);
-      border: 1px solid rgba(0,255,255,0.35);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
 
-    .chat-main {
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-      min-width: 0;
-      min-height: 0;
-      height: 100%;
-      overflow: hidden;
-    }
+    /* -------- SCREEN 2: FULL-SCREEN CHAT THREAD -------- */
     .chat-header {
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid rgba(0,255,255,0.2);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
       gap: 8px;
+      background: #080d17;
     }
-    .peer-box {
-      display: flex;
-      align-items: center;
-      gap: 9px;
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,255,255,0.35);
+      background: #0d1626;
+      color: #00ffff;
+      font-size: 18px;
+      font-weight: 800;
       cursor: pointer;
-      min-width: 0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
+    .peer-box { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+      border: 2px solid #090d16;
+    }
+    .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .avatar-dot { position: absolute; right: 0; bottom: 0; }
+
     .avatar {
-      width: 34px;
-      height: 34px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 1.5px solid #00ffff;
       background: #0d2633;
@@ -257,35 +316,15 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 16px;
       overflow: hidden;
       flex-shrink: 0;
       position: relative;
     }
-    .avatar.sm { width: 26px; height: 26px; font-size: 11px; }
+    .avatar.sm { width: 28px; height: 28px; font-size: 11px; }
     .avatar.lg { width: 84px; height: 84px; font-size: 28px; margin: 0 auto; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-    .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .ghost-btn {
-      padding: 5px 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(0,255,255,0.45);
-      background: transparent;
-      color: #00ffff;
-      font-weight: 600;
-      font-size: 11.5px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+
     .diag-banner {
       margin: 6px 12px 0;
       padding: 6px 10px;
@@ -300,8 +339,8 @@
       gap: 8px;
     }
     .diag-banner.ok {
-      border-color: rgba(0, 255, 255, 0.45);
-      background: rgba(0, 56, 75, 0.45);
+      border-color: rgba(0, 255, 255, 0.35);
+      background: rgba(0, 56, 75, 0.35);
       color: #b8f5ff;
     }
     .diag-banner button {
@@ -312,14 +351,13 @@
       padding: 2px 8px;
       font-size: 11px;
       cursor: pointer;
-      flex-shrink: 0;
     }
+
     .messages {
+      flex: 1;
       min-height: 0;
-      height: 100%;
-      padding: 12px;
+      padding: 14px;
       overflow-y: auto;
-      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -329,50 +367,38 @@
       text-align: center;
       color: #8ab8cc;
       font-size: 13.5px;
-      max-width: 340px;
+      max-width: 300px;
       line-height: 1.5;
     }
-    .msg-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .msg-row { display: flex; align-items: flex-end; gap: 8px; }
     .msg-row.mine { flex-direction: row-reverse; }
     .msg {
-      max-width: min(78%, 520px);
+      max-width: 78%;
       padding: 9px 12px;
-      border-radius: 10px;
+      border-radius: 14px;
       background: #10192b;
       border: 1px solid rgba(0,255,255,0.2);
       font-size: 14px;
       overflow-wrap: anywhere;
     }
     .msg-row.mine .msg { background: #00384b; border-color: #00ffff; }
-    .msg .meta { font-size: 11px; color: #8ad6ee; margin-bottom: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .msg .meta { font-size: 10.5px; color: #8ad6ee; margin-bottom: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
     .msg .actions { margin-top: 6px; display: flex; gap: 8px; font-size: 11px; }
     .msg .actions button { background: none; border: none; color: #00ffff; cursor: pointer; text-decoration: underline; }
-    .msg img { max-width: 100%; width: 240px; border-radius: 8px; margin-top: 6px; display: block; }
-    .msg audio { max-width: 100%; width: 230px; height: 38px; margin-top: 6px; display: block; }
+    .msg img { max-width: 100%; width: 230px; border-radius: 8px; margin-top: 6px; display: block; }
+    .msg audio { max-width: 100%; width: 225px; height: 38px; margin-top: 6px; display: block; }
 
-    .typing-bar {
-      padding: 0 12px 4px;
-      font-size: 11.5px;
-      color: #00ffff;
-      min-height: 18px;
-    }
+    .typing-bar { padding: 0 14px 4px; font-size: 11.5px; color: #00ffff; min-height: 18px; }
     .composer {
       display: flex;
-      flex-wrap: wrap;
       gap: 7px;
       padding: 9px 12px;
       border-top: 1px solid rgba(0,255,255,0.2);
       align-items: center;
-      background: #090d16;
-      min-width: 0;
+      background: #080d17;
     }
     .composer input[type="text"] {
-      flex: 1 1 100%;
+      flex: 1;
       min-width: 0;
       padding: 9px 13px;
       border-radius: 999px;
@@ -382,28 +408,25 @@
       outline: none;
     }
     .icon-btn {
-      padding: 8px 11px;
+      padding: 8px 10px;
       border-radius: 999px;
       border: 1px solid rgba(0,255,255,0.4);
       background: #0f1829;
       color: #00ffff;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      white-space: nowrap;
       flex-shrink: 0;
     }
     .icon-btn.recording { background: #991b1b; color: #fff; border-color: #f87171; }
     .send-btn {
-      margin-left: auto;
-      padding: 9px 16px;
+      padding: 9px 15px;
       border: none;
       border-radius: 999px;
       background: linear-gradient(90deg, #00b4ff, #00ffff);
       color: #041018;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
       flex-shrink: 0;
     }
 
@@ -439,27 +462,10 @@
       outline: none;
     }
 
-    @media (max-width: 800px) {
-      .chat-shell {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 132px minmax(0, 1fr);
-        max-height: 98dvh;
-      }
-      .sidebar {
-        padding: 8px 10px;
-        gap: 6px;
-        border-right: none;
-        border-bottom: 1px solid rgba(0,255,255,0.25);
-      }
-      .brand, .section-title, .online-list { display: none; }
-      .my-profile-card { padding: 5px 8px; }
-      .room-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
-      .room-item { flex-shrink: 0; padding: 6px 9px; }
-      .room-preview { max-width: 90px; }
-    }
     @media (max-width: 720px) {
-      body { overflow: auto; }
-      .auth-wrapper { min-height: 620px; }
+      body { padding: 0; }
+      .app-shell { border-radius: 0; border: none; max-height: 100dvh; }
+      .auth-wrapper { min-height: 100dvh; border-radius: 0; }
       .overlay-panel { display: none; }
       .credentials-panel { width: 100%; position: relative; height: auto; padding: 36px 24px; }
       .register-panel { display: none; opacity: 1; pointer-events: auto; transform: none; }
@@ -501,46 +507,48 @@
     </div>
   </div>
 
-  <!-- CHAT SCREEN -->
-  <div class="chat-shell hidden" id="chatShell">
-    <aside class="sidebar">
-      <div class="brand">Kone Private Messenger</div>
-      <div class="my-profile-card" id="myProfileBtn" title="Edit my profile & avatar">
-        <div class="avatar" id="myAvatar">U</div>
-        <div style="min-width:0;text-align:left;">
-          <div id="myProfileName" style="font-size:13px;font-weight:700;color:#00ffff;">@user</div>
-          <small style="font-size:11px;color:#9ec8dc;">Tap for profile</small>
-        </div>
-      </div>
+  <!-- MESSENGER APP -->
+  <div class="app-shell hidden" id="appShell">
 
-      <div class="room-box">
-        <input type="text" id="addFriendInput" placeholder="Add Friend @username" />
-        <button class="small-btn" id="addFriendBtn">+ Add</button>
-      </div>
-
-      <div class="section-title">Friends & DMs (Auto-Synced)</div>
-      <div class="room-list" id="roomList"></div>
-
-      <div class="section-title">Online (Tap to DM)</div>
-      <div class="online-list" id="onlineList"></div>
-    </aside>
-
-    <section class="chat-main">
-      <header class="chat-header">
-        <div class="peer-box" id="peerProfileBtn" title="View friend profile">
-          <div class="avatar" id="peerAvatar">?</div>
+    <!-- VIEW 1: CHATS / FRIENDS LIST -->
+    <section class="view" id="listView">
+      <header class="list-header">
+        <div class="list-header-left" id="myProfileBtn">
+          <div class="avatar" id="myAvatar">U</div>
           <div style="min-width:0;">
-            <h1 id="roomTitle" style="font-size:15px;color:#00ffff;">Select Friend</h1>
-            <small id="peerMeta" style="color:#9ec8dc;display:flex;align-items:center;gap:6px;">
-              <span class="dot" id="peerDot"></span>
-              <span id="peerStatusText">No DM open</span>
-            </small>
+            <div class="list-title">Chats</div>
+            <small id="myProfileName" style="font-size:11.5px;color:#00ffff;">@user</small>
           </div>
         </div>
         <div class="header-actions">
           <button class="ghost-btn" id="soundToggleBtn">Sound: ON</button>
           <button class="ghost-btn" id="lockBtn">Lock</button>
           <button class="small-btn" id="logoutBtn">Logout</button>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search friends or messages..." />
+        <div class="add-row">
+          <input type="text" id="addFriendInput" placeholder="New friend @username" />
+          <button class="small-btn" id="addFriendBtn">+ Add</button>
+        </div>
+      </div>
+
+      <div class="stories-strip" id="onlineStrip"></div>
+      <div class="friends-list" id="friendsList"></div>
+    </section>
+
+    <!-- VIEW 2: FULL-SCREEN CHAT THREAD -->
+    <section class="view hidden" id="chatView">
+      <header class="chat-header">
+        <button type="button" class="back-btn" id="backToListBtn" title="Back to Chats">←</button>
+        <div class="peer-box" id="peerProfileBtn">
+          <div class="avatar" id="peerAvatar">?</div>
+          <div style="min-width:0;">
+            <div id="roomTitle" style="font-size:15.5px;font-weight:800;color:#00ffff;">@friend</div>
+            <small id="peerStatusText" style="font-size:11.5px;color:#9ec8dc;">Offline</small>
+          </div>
         </div>
       </header>
 
@@ -554,9 +562,9 @@
 
       <form class="composer" id="msgForm">
         <input type="file" id="imageInput" class="hidden" accept="image/*" />
-        <input type="text" id="msgInput" placeholder="Write a message to friend..." autocomplete="off" />
-        <button type="button" class="icon-btn" id="attachBtn" title="Send compressed photo (Free)">Photo</button>
-        <button type="button" class="icon-btn" id="voiceBtn" title="Record short voice note (Free)">Voice</button>
+        <input type="text" id="msgInput" placeholder="Message..." autocomplete="off" />
+        <button type="button" class="icon-btn" id="attachBtn">Photo</button>
+        <button type="button" class="icon-btn" id="voiceBtn">Voice</button>
         <button type="submit" class="send-btn">Send</button>
       </form>
     </section>
@@ -636,12 +644,15 @@
     const rtdb = getDatabase(app);
 
     const authWrapper = document.getElementById("authWrapper");
-    const chatShell = document.getElementById("chatShell");
+    const appShell = document.getElementById("appShell");
+    const listView = document.getElementById("listView");
+    const chatView = document.getElementById("chatView");
     const overlayText = document.getElementById("overlayText");
     const statusBox = document.getElementById("statusBox");
     const roomTitle = document.getElementById("roomTitle");
-    const roomListEl = document.getElementById("roomList");
-    const onlineListEl = document.getElementById("onlineList");
+    const friendsListEl = document.getElementById("friendsList");
+    const onlineStripEl = document.getElementById("onlineStrip");
+    const searchInputEl = document.getElementById("searchInput");
     const messagesEl = document.getElementById("messages");
     const typingBar = document.getElementById("typingBar");
     const msgForm = document.getElementById("msgForm");
@@ -659,7 +670,6 @@
     const myAvatarEl = document.getElementById("myAvatar");
     const myProfileNameEl = document.getElementById("myProfileName");
     const peerAvatarEl = document.getElementById("peerAvatar");
-    const peerDotEl = document.getElementById("peerDot");
     const peerStatusTextEl = document.getElementById("peerStatusText");
 
     let currentUser = null;
@@ -700,13 +710,7 @@
 
     function pickAudioMimeType() {
       if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
-      const candidates = [
-        "audio/mp4",
-        "audio/aac",
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/ogg;codecs=opus"
-      ];
+      const candidates = ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
       return candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
     }
 
@@ -718,6 +722,16 @@
       if (min < 60) return `Offline • ${min}m ago`;
       const hr = Math.floor(min / 60);
       return `Offline • ${hr}h ago`;
+    }
+
+    function formatShortTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      return sameDay
+        ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : d.toLocaleDateString([], { month: "short", day: "numeric" });
     }
 
     function renderAvatar(el, username, avatarData) {
@@ -733,8 +747,24 @@
     }
     document.getElementById("diagClearBtn").addEventListener("click", () => diagBanner.classList.add("hidden"));
 
-    window.addEventListener("error", (e) => showDiag(`JS Error: ${e.message}`, true));
-    window.addEventListener("unhandledrejection", (e) => showDiag(`Promise Error: ${e.reason?.message || e.reason || "unknown"}`, true));
+    function showListView() {
+      chatView.classList.add("hidden");
+      listView.classList.remove("hidden");
+      renderFriendsList();
+      renderOnlineStrip();
+    }
+
+    function showChatView() {
+      listView.classList.add("hidden");
+      chatView.classList.remove("hidden");
+      updatePeerHeader();
+      renderCurrentMessages();
+    }
+
+    document.getElementById("backToListBtn").addEventListener("click", () => {
+      setTyping(false);
+      showListView();
+    });
 
     function playBeep(kind = "receive") {
       if (!soundEnabled) return;
@@ -858,15 +888,47 @@
       return 0;
     }
 
-    function renderFriendsList() {
-      const items = Object.values(friendsMap).sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
-      if (!items.length) {
-        roomListEl.innerHTML = `<div style="font-size:12px;color:#7ec8e3;padding:6px;">No friends yet. Add @username or tap Online.</div>`;
+    function renderOnlineStrip() {
+      if (!currentUser) return;
+      const entries = Object.entries(rtdbStatusMap).filter(([uid, u]) => uid !== currentUser.uid && u && u.online);
+      if (!entries.length) {
+        onlineStripEl.innerHTML = `<div style="font-size:12px;color:#7ca8bd;padding:4px;">No one online right now</div>`;
         return;
       }
-      roomListEl.innerHTML = items.map((f) => {
+      onlineStripEl.innerHTML = entries.map(([uid, u]) => {
+        const prof = userProfilesByUid[uid] || friendsMap[uid] || { username: u.username || "user", avatarData: "" };
+        const av = prof.avatarData
+          ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />`
+          : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
+        return `
+          <div class="story-item" data-uid="${escapeHtml(uid)}">
+            <div class="story-avatar-wrap">
+              <div class="avatar">${av}</div>
+              <span class="dot online avatar-dot"></span>
+            </div>
+            <div class="story-name">${escapeHtml(prof.username)}</div>
+          </div>
+        `;
+      }).join("");
+      onlineStripEl.querySelectorAll(".story-item[data-uid]").forEach((el) => {
+        el.addEventListener("click", () => openDMWithUid(el.dataset.uid, rtdbStatusMap[el.dataset.uid]?.username));
+      });
+    }
+
+    function renderFriendsList() {
+      if (!currentUser) return;
+      const q = (searchInputEl.value || "").trim().toLowerCase();
+      const items = Object.values(friendsMap)
+        .filter((f) => !q || f.username.toLowerCase().includes(q) || (f.lastText || "").toLowerCase().includes(q))
+        .sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
+
+      if (!items.length) {
+        friendsListEl.innerHTML = `<div class="empty-state">No friends yet. Add a friend's <b>@username</b> above.</div>`;
+        return;
+      }
+
+      friendsListEl.innerHTML = items.map((f) => {
         const dmId = "dm_" + [currentUser.uid, f.uid].sort().join("_");
-        const active = currentRoom && currentRoom.id === dmId;
         const count = unreadCounts[dmId] || 0;
         const isOnline = Boolean(rtdbStatusMap[f.uid]?.online);
         const prof = userProfilesByUid[f.uid] || f;
@@ -874,42 +936,40 @@
           ? `<img src="${prof.avatarData}" alt="${escapeHtml(prof.username)}" />`
           : escapeHtml(normalizeUsername(prof.username, "u").charAt(0).toUpperCase());
         return `
-          <div class="room-item ${active ? "active" : ""}" data-uid="${escapeHtml(f.uid)}">
-            <div class="room-left">
-              <div class="avatar sm">${av}</div>
-              <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:5px;font-weight:700;">
-                  <span class="dot ${isOnline ? "online" : ""}"></span>
-                  <span>@${escapeHtml(prof.username)}</span>
-                </div>
-                <div class="room-preview">${escapeHtml(f.lastText || "Tap to chat")}</div>
+          <div class="friend-row" data-uid="${escapeHtml(f.uid)}">
+            <div style="position:relative;flex-shrink:0;">
+              <div class="avatar">${av}</div>
+              ${isOnline ? `<span class="dot online avatar-dot"></span>` : ""}
+            </div>
+            <div class="friend-meta">
+              <div class="friend-top">
+                <span class="friend-name">@${escapeHtml(prof.username)}</span>
+                <span class="friend-time">${escapeHtml(formatShortTime(f.lastTime))}</span>
+              </div>
+              <div class="friend-bottom">
+                <span class="friend-preview">${escapeHtml(f.lastText || "Tap to start chat")}</span>
+                ${count ? `<span class="badge">${count}</span>` : ""}
               </div>
             </div>
-            ${count ? `<span class="badge">${count}</span>` : ""}
           </div>
         `;
       }).join("");
 
-      roomListEl.querySelectorAll(".room-item[data-uid]").forEach((el) => {
-        el.addEventListener("click", () => openDMWithUid(el.dataset.uid));
+      friendsListEl.querySelectorAll(".friend-row[data-uid]").forEach((row) => {
+        row.addEventListener("click", () => openDMWithUid(row.dataset.uid));
       });
     }
 
+    searchInputEl.addEventListener("input", renderFriendsList);
+
     function updatePeerHeader() {
-      if (!currentRoom?.peerUid) {
-        renderAvatar(peerAvatarEl, "?", "");
-        peerDotEl.className = "dot";
-        roomTitle.textContent = "Select Friend";
-        peerStatusTextEl.textContent = "Pick a friend on the left or + Add @username";
-        return;
-      }
+      if (!currentRoom?.peerUid) return;
       const prof = userProfilesByUid[currentRoom.peerUid] || friendsMap[currentRoom.peerUid] || { username: "user", avatarData: "" };
       const st = rtdbStatusMap[currentRoom.peerUid];
       const isOnline = Boolean(st?.online);
       roomTitle.textContent = `@${prof.username}`;
       renderAvatar(peerAvatarEl, prof.username, prof.avatarData);
-      peerDotEl.className = isOnline ? "dot online" : "dot";
-      peerStatusTextEl.textContent = isOnline ? `@${prof.username} • Online` : `@${prof.username} • ${formatLastSeen(st?.lastSeen)}`;
+      peerStatusTextEl.textContent = isOnline ? "Online" : formatLastSeen(st?.lastSeen);
     }
 
     function openDMWithUid(otherUid, fallbackUsername = "user", shouldPersist = true) {
@@ -928,30 +988,23 @@
         if (shouldPersist) persistFriends();
       }
       unreadCounts[dmId] = 0;
-      renderFriendsList();
-      updatePeerHeader();
-      renderCurrentMessages();
+      showChatView();
       ensureUserProfileLoaded(otherUid, prof.username).then(() => {
-        renderFriendsList();
         updatePeerHeader();
+        renderFriendsList();
       });
     }
 
     function renderCurrentMessages() {
-      if (!currentRoom || !currentUser) {
-        messagesEl.innerHTML = `<div class="empty-state">Select a friend from the left list or click <b>+ Add</b> to start chatting immediately.</div>`;
-        return;
-      }
-
+      if (!currentRoom || !currentUser) return;
       const roomDocs = allUserMessages
         .filter((m) => m.roomId === currentRoom.id)
         .sort((a, b) => getMsgMillis(a) - getMsgMillis(b));
-
       const optimisticForRoom = pendingOptimistic.filter((m) => m.roomId === currentRoom.id);
       const merged = [...roomDocs, ...optimisticForRoom];
 
       if (!merged.length) {
-        messagesEl.innerHTML = `<div class="empty-state">No messages yet with <b>@${escapeHtml(currentRoom.label.replace(/^@/, ""))}</b>. Say hi!</div>`;
+        messagesEl.innerHTML = `<div class="empty-state">No messages yet with <b>${escapeHtml(currentRoom.label)}</b>.</div>`;
         return;
       }
 
@@ -1043,7 +1096,7 @@
         q,
         async (snap) => {
           allUserMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          showDiag(`Inbox synced (${allUserMessages.length} msgs)`, false);
+          showDiag(`Synced (${allUserMessages.length} msgs)`, false);
 
           const peerUidsToLoad = new Set();
           for (const m of allUserMessages) {
@@ -1074,12 +1127,11 @@
           }
 
           if (inboxReady && snap.docChanges().some((c) => c.type === "added")) {
-            const addedChanges = snap.docChanges().filter((c) => c.type === "added");
-            for (const ch of addedChanges) {
+            for (const ch of snap.docChanges().filter((c) => c.type === "added")) {
               const d = ch.doc.data();
               if (d.senderUid && d.senderUid !== currentUser.uid) {
                 playBeep("receive");
-                if (!currentRoom || currentRoom.id !== d.roomId || document.hidden) {
+                if (chatView.classList.contains("hidden") || !currentRoom || currentRoom.id !== d.roomId || document.hidden) {
                   unreadCounts[d.roomId] = (unreadCounts[d.roomId] || 0) + 1;
                 }
               }
@@ -1087,21 +1139,19 @@
           }
           inboxReady = true;
 
-          if (!currentRoom) {
-            const firstFriend = Object.values(friendsMap).sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0))[0];
-            if (firstFriend) openDMWithUid(firstFriend.uid, firstFriend.username, false);
-          }
-
           renderFriendsList();
-          updatePeerHeader();
-          renderCurrentMessages();
+          renderOnlineStrip();
+          if (!chatView.classList.contains("hidden")) {
+            updatePeerHeader();
+            renderCurrentMessages();
+          }
         },
-        (err) => showDiag(`Inbox Listener Error: ${err.message}`, true)
+        (err) => showDiag(`Inbox Error: ${err.message}`, true)
       );
     }
 
     function resetIdleTimer() {
-      if (!currentUser || chatShell.classList.contains("hidden")) return;
+      if (!currentUser || appShell.classList.contains("hidden")) return;
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         lockMsg.textContent = "Locked due to inactivity. Enter your PIN.";
@@ -1112,7 +1162,7 @@
 
     function showAuth() {
       clearTimeout(idleTimer);
-      chatShell.classList.add("hidden");
+      appShell.classList.add("hidden");
       authWrapper.classList.remove("hidden");
       [unsubscribeInbox, unsubscribeStatus, unsubscribeTyping].forEach((u) => u && u());
       unsubscribeInbox = unsubscribeStatus = unsubscribeTyping = null;
@@ -1159,10 +1209,8 @@
       myProfileNameEl.textContent = `@${currentUser.username}`;
       renderAvatar(myAvatarEl, currentUser.username, currentUser.avatarData);
       authWrapper.classList.add("hidden");
-      chatShell.classList.remove("hidden");
-      renderFriendsList();
-      updatePeerHeader();
-      renderCurrentMessages();
+      appShell.classList.remove("hidden");
+      showListView();
 
       startInboxListener();
       startPresenceAndTyping(currentUser);
@@ -1181,15 +1229,7 @@
         rtdbStatusMap = snap.val() || {};
         const entries = Object.entries(rtdbStatusMap);
         await Promise.all(entries.map(([uid, u]) => ensureUserProfileLoaded(uid, u?.username || "user")));
-        const onlineOthers = entries.filter(([uid, u]) => uid !== userObj.uid && u && u.online);
-        onlineListEl.innerHTML = onlineOthers.map(([uid, u]) => {
-          const prof = userProfilesByUid[uid];
-          const uname = normalizeUsername(prof?.username || u.username, "user");
-          return `<span class="online-pill" data-uid="${escapeHtml(uid)}"><span class="dot online"></span>@${escapeHtml(uname)}</span>`;
-        }).join("");
-        onlineListEl.querySelectorAll(".online-pill[data-uid]").forEach((pill) => {
-          pill.addEventListener("click", () => openDMWithUid(pill.dataset.uid, rtdbStatusMap[pill.dataset.uid]?.username));
-        });
+        renderOnlineStrip();
         renderFriendsList();
         updatePeerHeader();
       });
@@ -1244,9 +1284,7 @@
         renderAvatar(myAvatarEl, currentUser.username, avatarData);
         renderAvatar(document.getElementById("profileModalAvatar"), currentUser.username, avatarData);
         showDiag("Avatar updated.", false);
-      } catch (err) {
-        showDiag(`Avatar error: ${err.message}`, true);
-      }
+      } catch (err) { showDiag(`Avatar error: ${err.message}`, true); }
       avatarFileInput.value = "";
     });
 
@@ -1256,9 +1294,9 @@
       if (!uname || !currentUser) return;
       try {
         const unameSnap = await getDoc(doc(db, "kone_usernames", uname));
-        if (!unameSnap.exists()) { showDiag(`@${uname} not found.`, true); return; }
+        if (!unameSnap.exists()) { alert(`@${uname} not found.`); return; }
         const otherUid = unameSnap.data().uid;
-        if (otherUid === currentUser.uid) { showDiag("That is your own account.", true); return; }
+        if (otherUid === currentUser.uid) { alert("That is your own account."); return; }
         await ensureUserProfileLoaded(otherUid, uname);
         friendsMap[otherUid] = {
           uid: otherUid,
@@ -1270,10 +1308,7 @@
         persistFriends();
         inputEl.value = "";
         openDMWithUid(otherUid, uname);
-        showDiag(`Added @${uname} to friends.`, false);
-      } catch (err) {
-        showDiag(`Add friend error: ${err.message}`, true);
-      }
+      } catch (err) { alert(`Add friend error: ${err.message}`); }
     });
 
     async function setTyping(isTyping) {
@@ -1365,10 +1400,7 @@
     });
 
     async function sendMessagePayload(payload) {
-      if (!currentUser || !currentRoom?.peerUid) {
-        showDiag("Select a friend first.", true);
-        return;
-      }
+      if (!currentUser || !currentRoom?.peerUid) return;
       const participants = [currentUser.uid, currentRoom.peerUid];
       const tempId = "opt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
       const optDoc = {
